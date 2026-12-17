@@ -71,6 +71,24 @@ const { page, start, scene, check, done } = await boot();
   await p.ctx.close();
 }
 
+// ---- bombs leave a crater on land (and only a splash at sea) ----
+{
+  const p = await page({ viewport: { width: 540, height: 960 } });
+  await start(p, 'fr_01');
+  await scene(p, (s) => { s.ship.hull = 1e6; s.dropThing('bomb', 270, 500); });
+  await p.waitForFunction(() => window.__game.scene.getScene('Mission').craters.length === 1, null, { timeout: 15000 });
+  const y0 = await scene(p, (s) => s.craters[0].y);
+  await p.waitForTimeout(1000);
+  const y1 = await scene(p, (s) => s.craters[0].y);
+  check(y1 > y0, `a bomb leaves a crater that scrolls with the ground (${Math.round(y0)} -> ${Math.round(y1)})`);
+  await p.screenshot({ path: shots + 'shot-crater.png' });
+  await start(p, 'at_01');
+  await scene(p, (s) => { s.ship.hull = 1e6; s.dropThing('bomb', 270, 500); });
+  await p.waitForTimeout(2500);
+  check(await scene(p, (s) => s.craters.length === 0), 'a bomb at sea leaves no crater (water splash instead)');
+  await p.ctx.close();
+}
+
 // ---- defeat explains why ----
 {
   const p = await page({ viewport: { width: 540, height: 960 } }, '?lang=en');

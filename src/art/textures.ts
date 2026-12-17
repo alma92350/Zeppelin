@@ -168,6 +168,16 @@ export function makeCommonTextures(scene: Phaser.Scene) {
   mk(S, 'turret', 14, 22, (g) => { g.fillStyle(0x333333).fillCircle(7, 14, 6); g.fillStyle(0x666666).fillRect(5, 0, 4, 14); });
   mk(S, 'hose', 40, 120, (g) => { g.fillStyle(0x66e0ff, 0.22).fillTriangle(20, 0, 0, 120, 40, 120); g.lineStyle(3, 0x66e0ff, 0.8).lineBetween(20, 0, 2, 120).lineBetween(20, 0, 38, 120); });
   mk(S, 'btn', 96, 96, (g) => { g.fillStyle(0x16385c, 0.85).fillCircle(48, 48, 46); g.lineStyle(4, 0xffe9a8, 0.95).strokeCircle(48, 48, 44); });
+  mk(S, 'crater', 120, 120, (g, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    g.fillStyle(0x1a1209, 0.25).fillCircle(cx, cy, 58); g.fillStyle(0x1a1209, 0.35).fillCircle(cx + 2, cy + 2, 48);
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; g.fillStyle(0x2a1d10, 0.5).fillTriangle(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30, cx + Math.cos(a + 0.12) * 56, cy + Math.sin(a + 0.12) * 56, cx + Math.cos(a - 0.12) * 54, cy + Math.sin(a - 0.12) * 54); }
+    g.fillStyle(0x8a6a45).fillEllipse(cx, cy, 70, 64);
+    g.fillStyle(0x3b2a18).fillEllipse(cx + 2, cy + 3, 58, 52); g.fillStyle(0x1b1209).fillEllipse(cx + 3, cy + 5, 40, 34);
+    g.lineStyle(3, 0xb89868, 0.9).beginPath().arc(cx, cy, 33, Math.PI * 1.05, Math.PI * 1.85).strokePath();
+    for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.3, r = 38 + (i % 3) * 5; g.fillStyle(i % 2 ? 0x5a4630 : 0x7a6040).fillCircle(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2 + (i % 3)); }
+  });
+  mk(S, 'debris', 8, 8, (g) => { g.fillStyle(0x5a4630).fillRect(0, 0, 8, 8); g.fillStyle(0x8a6a45).fillRect(0, 0, 4, 4); });
   mk(S, 'marker_foe', 20, 20, (g) => { g.fillStyle(0xff3a2a).fillTriangle(10, 18, 1, 2, 19, 2); g.lineStyle(2, 0xffffff).strokeTriangle(10, 18, 1, 2, 19, 2); });
   mk(S, 'marker_friend', 20, 20, (g) => { g.fillStyle(0x2b9eff).fillCircle(10, 10, 8); g.lineStyle(2, 0xffffff).strokeCircle(10, 10, 8); });
   mk(S, 'marker_neutral', 20, 20, (g) => { g.fillStyle(0xffd23f).fillRect(3, 3, 14, 14); g.lineStyle(2, 0xffffff).strokeRect(3, 3, 14, 14); });

@@ -43,6 +43,7 @@ export class MissionScene extends Phaser.Scene {
   private walls!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Rectangle; private flashRect!: Phaser.GameObjects.Rectangle; private tintRect!: Phaser.GameObjects.Rectangle;
   private rain: Phaser.GameObjects.Rectangle[] = [];
+  private craters: { spr: Phaser.GameObjects.Image; y: number; age: number }[] = [];
 
   distance = 0; scroll = SCROLL_BASE; windX = 0; private windTarget = 0;
   weather = { type: 'clear', intensity: 0, target: 0 };
@@ -69,7 +70,7 @@ export class MissionScene extends Phaser.Scene {
 
   create() {
     const m = this.mission; const r = this.region;
-    this.ents = []; this.bullets = []; this.pickups = []; this.drops = []; this.clouds = []; this.smokes = []; this.rain = [];
+    this.ents = []; this.bullets = []; this.pickups = []; this.drops = []; this.clouds = []; this.smokes = []; this.rain = []; this.craters = [];
     this.ended = false; this.won = false; this.paused = false; this.winTimer = -1;
     // Phaser reuses this scene object between missions: reset every per-run field here.
     this.distance = 0; this.scroll = SCROLL_BASE; this.checkpoint = undefined; this.endTimer = 0; this.nextCloud = 0; this.alarmT = 0; this.threat = 0; this.refuelT = 0; this.lightningT = 8;
@@ -230,6 +231,37 @@ export class MissionScene extends Phaser.Scene {
     audio.sfx(size > 1.6 ? 'bigExplode' : 'explode');
     if (size > 1.2) this.shake(0.008 * Math.min(2, size), 200);
   }
+  /** Ground impact of a bomb: shockwave, dust, flying debris and a lasting crater (water splash at sea). */
+  private bombBlast(x: number, y: number) {
+    const onLake = this.ents.some((e) => !e.dead && e.def.zone === 'lake' && Math.hypot(e.x - x, e.y - y) < e.def.r);
+    const sea = this.region.id === 'atlantic' || onLake;
+    const wave = this.add.circle(x, y, 14, 0xffffff, 0).setStrokeStyle(4, sea ? 0xcdeaff : 0xfff2c8, 0.9).setDepth(14);
+    this.tweens.add({ targets: wave, scale: 6, alpha: 0, duration: 420, ease: 'Cubic.out', onComplete: () => wave.destroy() });
+    const flash = this.add.circle(x, y, 30, 0xffffff, 0.9).setDepth(14);
+    this.tweens.add({ targets: flash, scale: 2.2, alpha: 0, duration: 160, onComplete: () => flash.destroy() });
+    const puffs = Math.round(8 * Math.max(0.5, this.quality));
+    for (let i = 0; i < puffs; i++) {
+      const a = Math.random() * Math.PI * 2, d = 24 + Math.random() * 40;
+      const p = this.add.circle(x, y, 10 + Math.random() * 10, sea ? 0xe4f4ff : 0x6b5238, 0.7).setDepth(6);
+      this.tweens.add({ targets: p, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d - 10, scale: 2.2, alpha: 0, duration: 900 + Math.random() * 500, ease: 'Cubic.out', onComplete: () => p.destroy() });
+    }
+    if (sea) {
+      audio.sfx('splash');
+      const ring = this.add.circle(x, y, 10, 0xffffff, 0).setStrokeStyle(3, 0xffffff, 0.8).setDepth(2);
+      this.tweens.add({ targets: ring, scale: 7, alpha: 0, duration: 1400, onComplete: () => ring.destroy() });
+      return;
+    }
+    const deb = Math.round(10 * Math.max(0.5, this.quality));
+    for (let i = 0; i < deb; i++) {
+      const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 70;
+      const q = this.add.image(x, y, 'debris').setDepth(14).setScale(0.6 + Math.random()).setAngle(Math.random() * 360);
+      this.tweens.add({ targets: q, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d - 30, angle: q.angle + 400, alpha: 0, duration: 520 + Math.random() * 300, ease: 'Quad.out', onComplete: () => q.destroy() });
+    }
+    while (this.craters.length >= 14) this.craters.shift()!.spr.destroy();
+    const spr = this.add.image(x, y, 'crater').setDepth(0.6).setScale(0.2).setAlpha(0.95).setAngle(Math.random() * 360);
+    this.tweens.add({ targets: spr, scale: 0.85 + Math.random() * 0.2, duration: 220, ease: 'Back.out' });
+    this.craters.push({ spr, y, age: 0 });
+  }
   shake(i: number, ms: number) { if (!settings.reduceMotion) this.cameras.main.shake(ms, i); }
   popup(text: string, x: number, y: number, color = '#ffe45c', size = 20) {
     const tx = this.add.text(x, y, text, { fontFamily: 'system-ui, sans-serif', fontSize: `${size}px`, color, stroke: '#0b2a4a', strokeThickness: 5, fontStyle: 'bold' }).setOrigin(0.5).setDepth(30);
@@ -303,7 +335,7 @@ export class MissionScene extends Phaser.Scene {
   private landDrop(d: Drop) {
     const { x, y } = d;
     if (d.type === 'bomb') {
-      this.explode(x, y, 1.5);
+      this.explode(x, y, 1.5); this.bombBlast(x, y);
       for (const e of this.ents) if (!e.dead && e.def.ground && !e.def.decor && !e.def.zone && !e.def.indestructible && Math.hypot(e.x - x, e.y - y) < 72 + e.def.r * 0.6) this.damageEnt(e, 10, 'bomb');
       // fires get put out only by water; bombs on lakes splash
     } else if (d.type === 'supply') {
@@ -360,6 +392,7 @@ export class MissionScene extends Phaser.Scene {
     this.scroll = SCROLL_BASE * boost * (1 - ship.vy / (ship.stats.speed * 2.4)) * (ship.boostT > 0 ? 1.4 : 1) * (noFuel ? 0.4 : 1);
     this.distance += this.scroll * dt; ms.distance = this.distance;
     this.bg.tilePositionY -= this.scroll * dt;
+    for (let i = this.craters.length - 1; i >= 0; i--) { const c = this.craters[i]; c.y += this.scroll * dt; c.age += dt; c.spr.y = c.y; if (c.age > 25) c.spr.setAlpha(Math.max(0, 0.95 - (c.age - 25) / 10)); if (c.y > GAME_H + 80 || c.age > 35) { c.spr.destroy(); this.craters.splice(i, 1); } }
 
     this.runner.update(dt);
     this.updateEnts(dt);
