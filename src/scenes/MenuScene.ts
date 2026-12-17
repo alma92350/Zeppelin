@@ -21,7 +21,7 @@ export class MenuScene extends Phaser.Scene {
     this.tweens.add({ targets: [ship, shadow], y: '+=14', duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     bus.emit('menu:ready');
     // Fallback (no DOM hub yet / tests): click to start the first mission.
-    if (!document.getElementById('ui')?.children.length) {
+    if (new URLSearchParams(location.search).has('fallback') && !document.getElementById('ui')?.children.length) {
       const start = this.add.text(GAME_W / 2, 800, t('start'), { fontFamily: 'system-ui', fontSize: '28px', color: '#fff', stroke: '#0b2a4a', strokeThickness: 6 }).setOrigin(0.5);
       this.tweens.add({ targets: start, alpha: 0.35, duration: 800, yoyo: true, repeat: -1 });
       this.input.once('pointerdown', () => { audio.unlock(); startMission('fr_01'); });

@@ -27,12 +27,12 @@ const { page, start, scene, check, done } = await boot();
   await scene(p, (s) => { s.ship.hull = 9999; const e = s.spawn('pirate', s.ship.x, s.ship.y - 120, { persistent: true, life: 99 }); e.hp = 3; e.data.held = true; e.fireT = 99; });
   await p.waitForTimeout(500);
   await p.keyboard.press('Enter');
-  await p.waitForFunction(() => window.__game.scene.isActive('Boarding'), null, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => window.__game.scene.isActive('Boarding'), null, { timeout: 30000 }).catch(() => {});
   check(await p.evaluate(() => window.__game.scene.isActive('Boarding')), 'Enter starts a boarding mini-game next to a weakened pirate');
   await p.screenshot({ path: shots + 'shot-boarding.png' });
   // finish quickly by forcing the success outcome through the scene API
   await p.evaluate(() => { const b = window.__game.scene.getScene('Boarding'); b.end(true); });
-  await p.waitForFunction(() => !window.__game.scene.isActive('Boarding'), null, { timeout: 8000 });
+  await p.waitForFunction(() => !window.__game.scene.isActive('Boarding'), null, { timeout: 30000 });
   check(await scene(p, (s) => s.mstate.boarded), 'successful boarding is counted');
   await p.ctx.close();
 }

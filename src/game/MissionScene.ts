@@ -47,7 +47,7 @@ export class MissionScene extends Phaser.Scene {
   distance = 0; scroll = SCROLL_BASE; windX = 0; private windTarget = 0;
   weather = { type: 'clear', intensity: 0, target: 0 };
   corridor: { from: number; to: number; left: number; right: number }[] = [];
-  paused = false; ended = false; won = false; private endTimer = 0; private winTimer = -1;
+  grace = 0; paused = false; ended = false; won = false; private endTimer = 0; private winTimer = -1;
   checkpoint?: Checkpoint; private startCheckpoint?: Checkpoint;
   assist = 1; difficulty = 1;
   private lastInp!: InputState; private nextCloud = 0; private alarmT = 0; private threat = 0; private refuelT = 0; private lightningT = 8;
@@ -87,6 +87,7 @@ export class MissionScene extends Phaser.Scene {
 
     const stats = computeStats();
     this.ship = new Ship(this, stats, m.startFuel ?? 1);
+    this.grace = 3; this.ship.invuln = 3; // short safe start: no enemy fire, no damage
     this.ship.payloads = ['bomb'];
     if (m.payload === 'supply') { this.ship.payloads.push('supply'); this.ship.supplies = m.supplies ?? 10; this.ship.payloadIdx = 1; }
     if (m.payload === 'water') { this.ship.payloads.push('water'); this.ship.maxWater = m.water ?? 6; this.ship.water = this.ship.maxWater; this.ship.payloadIdx = 1; }
@@ -333,6 +334,7 @@ export class MissionScene extends Phaser.Scene {
     if (inp.pausePressed && !this.ended) { this.setPaused(!this.paused); }
     this.hud.update(dt0, inp);
     if (this.paused || this.ended) { if (this.ended) this.endTimer += dt0; return; }
+    this.grace = Math.max(0, this.grace - dt0);
     const dt = dt0;
     // perf auto quality
     this.fpsT += dt; if (this.fpsT > 1) { this.fpsT = 0; this.fpsAvg = this.game.loop.actualFps; if (settings.quality === 'auto') { if (this.fpsAvg < 40 && this.quality > 0.4) this.quality -= 0.3; } }
@@ -395,7 +397,7 @@ export class MissionScene extends Phaser.Scene {
         const onScreen = e.y > 10 && e.y < GAME_H - 80 && e.x > -20 && e.x < GAME_W + 20;
         const inRange = !e.def.fire.range || Math.hypot(ship.x - e.x, ship.y - e.y) < e.def.fire.range;
         e.fireT -= dt;
-        if (e.fireT <= 0 && onScreen && inRange && !e.data.disabled) { this.enemyFire(e); e.fireT = e.def.fire.rate * (0.8 + Math.random() * 0.5) / this.difficulty; }
+        if (e.fireT <= 0 && onScreen && inRange && !e.data.disabled && this.grace <= 0) { this.enemyFire(e); e.fireT = e.def.fire.rate * (0.8 + Math.random() * 0.5) / this.difficulty; }
       }
       // allies shoot
       if (e.def.ai === 'ally' && e.def.fire) {
