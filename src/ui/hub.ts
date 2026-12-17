@@ -29,7 +29,7 @@ export function openHome() {
   const started = save.stats.flights > 0 || Object.keys(save.missions).length > 0;
   const n = showScreen(h(`<div class="screen" style="background:linear-gradient(180deg,rgba(6,22,40,.55),rgba(6,22,40,.1) 45%,rgba(6,22,40,.7)); align-items:stretch; flex-direction:column; justify-content:space-between">
     <div><h1 style="color:#fff3c4;text-shadow:0 3px 0 #7a3b12,0 0 20px #000a;margin-top:2vh">Zeppelin Skies</h1>
-    <p class="tc" style="color:#fff;text-shadow:0 1px 4px #000">${L('Aventures en dirigeable au-dessus du monde', 'Airship adventures across the world')}</p></div>
+    <p class="tc" style="color:#fff;text-shadow:0 1px 4px #000">${L('Aventures en dirigeable au-dessus du monde', 'Airship adventures across the world')} <span style="opacity:.6;font-size:12px">· build ${typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}</span></p></div>
     <div class="col" style="max-width:360px;width:100%;margin:0 auto 4vh">
       <button class="primary" data-a="play" style="font-size:20px">▶ ${started ? L('Continuer', 'Continue') : L('Jouer', 'Play')}</button>
       <button data-a="workshop">🛠️ ${L('Atelier & hangar', 'Workshop & hangar')}</button>
