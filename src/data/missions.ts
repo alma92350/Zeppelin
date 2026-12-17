@@ -1,7 +1,8 @@
 import type { Mission } from './types';
 import { FRANCE } from './missions_france';
+import { ALPS, ATLANTIC, ANDES, CANYON } from './missions_regions';
 
-export const MISSIONS: Mission[] = [...FRANCE];
+export const MISSIONS: Mission[] = [...FRANCE, ...ALPS, ...ATLANTIC, ...ANDES, ...CANYON];
 export const missionById = (id: string): Mission => MISSIONS.find((m) => m.id === id) ?? (id.endsWith('_free') ? freeFlight(id.replace('_free', '')) : MISSIONS[0]);
 export const missionsOfRegion = (r: string) => MISSIONS.filter((m) => m.region === r).sort((a, b) => a.order - b.order);
 
