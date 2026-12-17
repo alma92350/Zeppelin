@@ -61,7 +61,9 @@ export class MissionScene extends Phaser.Scene {
   init(data: { missionId: string; checkpoint?: Checkpoint; deaths?: number }) {
     this.mission = missionById(data.missionId);
     this.region = regionById(this.mission.region);
-    this.startCheckpoint = data.checkpoint;
+    // ignore a checkpoint that cannot belong to this mission (e.g. recorded past its end)
+    const cp = data.checkpoint as Checkpoint | undefined;
+    this.startCheckpoint = cp && cp.dist >= 0 && cp.dist < this.mission.length * 0.95 ? cp : undefined;
     this.deaths = data.deaths ?? 0;
   }
 

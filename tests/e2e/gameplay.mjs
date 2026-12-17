@@ -60,6 +60,17 @@ const { page, start, scene, check, done } = await boot();
   await p.ctx.close();
 }
 
+// ---- an impossible checkpoint is ignored ----
+{
+  const p = await page({ viewport: { width: 540, height: 960 } });
+  await p.evaluate(() => window.__flow.startMission('fr_02', { checkpoint: { dist: 99999, snap: { hull: 10, fuel: 10, gas: 10, ammo: {}, supplies: 0, water: 0, cargo: 0 }, ms: {} } }));
+  await p.waitForFunction(() => window.__game.scene.isActive('Mission'));
+  await p.waitForTimeout(1500);
+  const r = await scene(p, (s) => ({ d: s.distance, ended: s.ended }));
+  check(r.d < 600 && !r.ended, 'a bogus checkpoint does not end the mission instantly');
+  await p.ctx.close();
+}
+
 // ---- defeat explains why ----
 {
   const p = await page({ viewport: { width: 540, height: 960 } }, '?lang=en');
