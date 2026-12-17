@@ -486,3 +486,47 @@ The shipped game follows this PRD with the following deliberate deviations:
 - **100 % procedural art and audio**; no asset pipeline.
 - **PWA** with a minimal network-first service worker (offline after first visit).
 - Campaign: 8 France missions + boss, then 5 + boss per other region; each region unlocks when the previous region's boss falls.
+
+## 17. Eurasia Expedition (post-v1.0 feature)
+
+**Goal.** A second campaign, "Expedition Eurasie → Vladivostok", crossing five countries with new geographies, unlocked after the France boss. The player's airship, upgrades and stars carry over.
+
+| # | Country | Geography & hazards | Mission archetypes | Boss |
+|---|---|---|---|---|
+| 1 | Germany | Rhine valley, Black Forest fog, Elbe floods, Ruhr industry | patrol, supply drop, evacuation, bombing, escort | The Iron Kaiser (armoured dreadnought) |
+| 2 | Poland | Golden plains, Masurian lakes, armoured trains | recon (photo), firefighting, bombing | The Warsaw Colossus (flying fortress) |
+| 3 | Russia | Volga, Moscow domes, Ural passes (canyon-style corridor walls, storms) | convoy escort, ring race, evacuation, boarding | The Steel Bear |
+| 4 | Siberia | Taiga fires, Trans-Siberian blizzards, Baikal ice, polar bases | firefighting, escort, rescue, bombing | The Flying Icebreaker |
+| 5 | Vladivostok | Amur bridge, Golden Horn Bay, Pacific fog, pirate fleet | bombing, patrol, boarding | The Amur Tiger (final boss) |
+
+**Requirements.**
+- FR-X1: the campaign screen has a *World / Expedition* switch; the Expedition map is a west→east route with five pins.
+- FR-X2: Germany unlocks when the France boss is beaten; each following country unlocks when the previous country's boss is beaten (data: `Region.requires`, `Region.group`).
+- FR-X3: each country has its own procedural ground art, regional music (accordion march, polka strings, balalaika, icy bells, triumphant brass), free-flight table and boss (new sprite + pattern set).
+- FR-X4: beating the Amur Tiger shows the arrival message "You reached Vladivostok! The Eurasia Expedition is complete."
+- FR-X5: all 22 new missions reuse the existing mission-script engine; no new engine mechanics are required.
+- Out of scope for this release: a dedicated end credits sequence, expedition-only airships, a persistent "distance travelled" counter.
+
+## 18. Test strategy and regression catalogue
+
+**Layers.**
+1. *Unit* (Vitest, `tests/unit`): key bindings, economy rules, and **campaign data integrity** (`campaign.test.ts`: unique mission ids, a boss mission and boss definition per region, songs and unlock chains valid, Expedition ends in Vladivostok, scripts only use known entity kinds).
+2. *E2E smoke* (`tests/e2e/smoke.mjs`): UI path, AZERTY keyboard, mouse and touch steering.
+3. *E2E gameplay* (`gameplay.mjs`): boss fight → victory → save, boarding mini-game, tanker refuelling, supply drops, colour-blind markers, defeat reasons, save schema.
+4. *E2E regions* (`regions.mjs`): every non-home mission (home + Expedition, 48 in total) starts and runs through its whole script with no console errors.
+5. *E2E expedition* (`expedition.mjs`): lock/unlock chain, World/Expedition switch, finale message, and each new boss spawns, fights and can be defeated.
+
+CI (`.github/workflows/deploy.yml`) runs unit + build + all e2e before deploying `gh-pages`; a failing test blocks the deploy.
+
+**Regression catalogue (bugs found in play, each now covered by a test).**
+
+| ID | Bug | Root cause | Guard |
+|---|---|---|---|
+| R1 | After finishing a mission, the next one failed with "Objectives not met" after ~18 s and the balloon exploded | Phaser re-uses the same scene object; `distance` and `checkpoint` were not reset in `create()` | `gameplay.mjs`: *second mission starts at distance 0 without a stale checkpoint* |
+| R2 | "Resume at checkpoint" failed instantly ("Time: 0 s") | A checkpoint recorded past the mission end was accepted | `gameplay.mjs`: *a bogus checkpoint does not end the mission instantly* |
+| R3 | Defeat screen gave no reason | Cause of death was not tracked | `gameplay.mjs`: *defeat screen names the cause of the burst* |
+| R4 | Burst within seconds of starting a mission | No safe start window | 3 s grace (no enemy fire, invulnerability); covered by the second-mission test |
+| R5 | Boss/boarding e2e timing flakes on slow CI runners | Fixed short waits | Tests poll with `waitForFunction` and 30 s timeouts |
+| R6 | Stale build served from cache | Static hosting cache | Build id shown on the Home screen |
+
+**Rule.** Every bug fixed from now on gets a regression test and a row in this table before it is merged.

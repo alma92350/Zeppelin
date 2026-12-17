@@ -55,3 +55,4 @@ extendDict({
   cause_bullet: 'Hit by fire from {who}.', cause_ram: 'Collided with {who}.', cause_lightning: 'Struck by lightning in a storm.', cause_wall: 'Crushed against the canyon wall.',
   cause_gas: 'Out of gas: the envelope deflated.', cause_board: 'Failed boarding: the enemy crew punctured the envelope.', cause_unknown: 'Unknown cause.', cause_unknownWho: 'an enemy',
 });
+extendDict({ expeditionDone: 'Vous êtes arrivé à Vladivostok ! L\'Expédition Eurasie est accomplie.' }, { expeditionDone: 'You reached Vladivostok! The Eurasia Expedition is complete.' });

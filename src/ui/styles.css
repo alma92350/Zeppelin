@@ -45,3 +45,5 @@
 .fade-in { animation: fi .25s ease-out; } @keyframes fi { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
 @media (max-width: 520px) { #ui label.slider { grid-template-columns: 80px 1fr 34px; } #ui .grid { grid-template-columns: 1fr; } }
+#ui .map.expedition { background: linear-gradient(90deg, #6fae62 0%, #e6c75a 25%, #8aa84a 45%, #dfe8ee 70%, #5f9a5a 88%, #2a7fc0 100%); }
+#ui .map.expedition::before { content: ''; position: absolute; left: 6%; right: 8%; top: 50%; border-top: 3px dashed rgba(255,255,255,.7); }

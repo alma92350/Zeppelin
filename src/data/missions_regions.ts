@@ -6,11 +6,11 @@ interface Spec {
   id: string; region: string; order: number; archetype: string; length: number; title: Bi; brief: Bi; who: string; intro: Bi;
   obj: Objective[]; bonus?: Objective[]; stars: number; xp: number; script: ScriptEvent[]; extra?: Partial<Mission>;
 }
-const hull = (n: number): Objective => ({ id: 'hl', type: 'hull', count: n, label: bi(`Terminer avec ${n} % de coque`, `Finish with ${n}% hull`) });
-const noCiv: Objective = { id: 'nb', type: 'noCivilian', label: bi('Ne touchez aucun civil', 'Harm no civilian') };
-const fast = (n: number): Objective => ({ id: 'sp', type: 'speed', count: n, label: bi(`En moins de ${n} s`, `In under ${n} s`) });
-const kills = (n: number, kind: string | string[] = 'any', fr = 'Abattre des ennemis', en = 'Shoot down enemies'): Objective => ({ id: 'k' + n, type: 'kills', kind, count: n, label: bi(fr, en) });
-const mk = (s: Spec): Mission => ({
+export const hull = (n: number): Objective => ({ id: 'hl', type: 'hull', count: n, label: bi(`Terminer avec ${n} % de coque`, `Finish with ${n}% hull`) });
+export const noCiv: Objective = { id: 'nb', type: 'noCivilian', label: bi('Ne touchez aucun civil', 'Harm no civilian') };
+export const fast = (n: number): Objective => ({ id: 'sp', type: 'speed', count: n, label: bi(`En moins de ${n} s`, `In under ${n} s`) });
+export const kills = (n: number, kind: string | string[] = 'any', fr = 'Abattre des ennemis', en = 'Shoot down enemies'): Objective => ({ id: 'k' + n, type: 'kills', kind, count: n, label: bi(fr, en) });
+export const mk = (s: Spec): Mission => ({
   id: s.id, region: s.region, order: s.order, archetype: s.archetype, length: s.length, title: s.title, brief: s.brief,
   intro: { who: s.who, text: s.intro }, objectives: s.obj, bonus: s.bonus ?? [hull(60), noCiv], rewards: { stars: s.stars, xp: s.xp }, script: s.script, ...s.extra,
 });

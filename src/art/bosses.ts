@@ -64,5 +64,52 @@ export function makeBossTextures(scene: Phaser.Scene) {
     g.fillStyle(0xffe97a).fillCircle(cx - 22, cy + 128, 8).fillCircle(cx + 22, cy + 128, 8);
     g.fillStyle(0xd23a3a).fillCircle(cx, cy + 90, 12);
   });
-  void polygonBlob; void star; void (null as unknown as G);
+  mk(scene, 'boss_kaiser', 340, 250, (g, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    g.fillStyle(0x222831).fillTriangle(cx - 140, cy - 60, cx - 100, cy, cx - 150, cy + 20).fillTriangle(cx + 140, cy - 60, cx + 100, cy, cx + 150, cy + 20);
+    g.fillStyle(0x4a525e).fillEllipse(cx, cy, 280, 160); g.fillStyle(0x6b7482).fillEllipse(cx - 20, cy - 14, 200, 92); g.lineStyle(5, 0x1c2128).strokeEllipse(cx, cy, 280, 160);
+    g.fillStyle(0x111).fillRect(cx - 130, cy - 8, 260, 14); g.fillStyle(0xdd0000).fillRect(cx - 130, cy + 6, 260, 8); g.fillStyle(0xffcc00).fillRect(cx - 130, cy + 14, 260, 6);
+    g.fillStyle(0xd4af37).fillTriangle(cx - 10, cy + 62, cx + 10, cy + 62, cx, cy + 130); g.fillStyle(0xd4af37).fillCircle(cx, cy + 62, 20); g.lineStyle(3, 0x7a5a10).strokeCircle(cx, cy + 62, 20);
+    for (const x of [-90, 90]) { g.fillStyle(0x2b323c).fillCircle(cx + x, cy + 50, 20); g.fillStyle(0xdd0000).fillCircle(cx + x, cy + 50, 8); g.fillStyle(0x222).fillRect(cx + x - 3, cy + 54, 6, 26); }
+    for (const x of [-150, 150]) { g.fillStyle(0x333).fillRoundedRect(cx + x - 8, cy - 30, 16, 60, 5); g.fillStyle(0xddd, 0.85).fillCircle(cx + x, cy + 32, 10); }
+  });
+  mk(scene, 'boss_colossus', 360, 260, (g, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    g.fillStyle(0x8a929c).fillRoundedRect(cx - 160, cy - 70, 320, 150, 24); g.lineStyle(5, 0x3a4048).strokeRoundedRect(cx - 160, cy - 70, 320, 150, 24);
+    g.fillStyle(0xf4f4f4).fillRect(cx - 150, cy - 60, 300, 55); g.fillStyle(0xd62839).fillRect(cx - 150, cy - 5, 300, 55);
+    for (const x of [-120, -40, 40, 120]) { g.fillStyle(0x5a626c).fillRect(cx + x - 18, cy - 100, 36, 40); g.fillStyle(0xd62839).fillTriangle(cx + x - 22, cy - 100, cx + x + 22, cy - 100, cx + x, cy - 124); }
+    for (const x of [-110, -40, 40, 110]) { g.fillStyle(0x222).fillCircle(cx + x, cy + 70, 18); g.fillStyle(0xffd23f).fillCircle(cx + x, cy + 70, 7); g.fillStyle(0x222).fillRect(cx + x - 3, cy + 76, 6, 30); }
+    g.fillStyle(0xffe97a).fillRect(cx - 24, cy - 20, 48, 30); g.lineStyle(3, 0x333).strokeRect(cx - 24, cy - 20, 48, 30);
+  });
+  mk(scene, 'boss_bear', 340, 260, (g, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    g.fillStyle(0x5a3a22).fillCircle(cx - 80, cy - 70, 36).fillCircle(cx + 80, cy - 70, 36); g.fillStyle(0xc99a6b).fillCircle(cx - 80, cy - 70, 18).fillCircle(cx + 80, cy - 70, 18);
+    g.fillStyle(0x7a5232).fillCircle(cx, cy, 110); g.lineStyle(6, 0x3d2614).strokeCircle(cx, cy, 110);
+    g.fillStyle(0x4a6070).fillEllipse(cx, cy - 6, 150, 50); g.fillStyle(0x9fb4c4, 0.6).fillEllipse(cx - 10, cy - 14, 100, 20);
+    g.fillStyle(0xc99a6b).fillEllipse(cx, cy + 50, 84, 62); g.fillStyle(0x111).fillCircle(cx, cy + 40, 14);
+    g.fillStyle(0xffe97a).fillCircle(cx - 38, cy - 6, 10).fillCircle(cx + 38, cy - 6, 10); g.fillStyle(0xd23a3a).fillCircle(cx - 38, cy - 6, 4).fillCircle(cx + 38, cy - 6, 4);
+    g.fillStyle(0xdddddd).fillTriangle(cx - 20, cy + 70, cx - 8, cy + 70, cx - 14, cy + 90).fillTriangle(cx + 20, cy + 70, cx + 8, cy + 70, cx + 14, cy + 90);
+    g.fillStyle(0xd62839).fillCircle(cx, cy - 100, 12);
+  });
+  mk(scene, 'boss_icebreaker', 340, 270, (g, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    g.fillStyle(0xcfe6f2).fillEllipse(cx, cy - 6, 240, 190); g.lineStyle(5, 0x5a8aa8).strokeEllipse(cx, cy - 6, 240, 190);
+    g.fillStyle(0xe9f6fc).fillEllipse(cx - 18, cy - 24, 160, 110);
+    g.fillStyle(0xc4382f).fillRect(cx - 110, cy + 4, 220, 18);
+    for (let i = -3; i <= 3; i++) g.fillStyle(0xaee0f5).fillTriangle(cx + i * 28 - 14, cy + 80, cx + i * 28 + 14, cy + 80, cx + i * 28, cy + 130 - Math.abs(i) * 10);
+    g.fillStyle(0x2b4a60).fillRoundedRect(cx - 34, cy - 70, 68, 44, 8); g.fillStyle(0xffe97a).fillRect(cx - 26, cy - 60, 52, 12);
+    for (const x of [-100, 100]) { g.fillStyle(0x444).fillRoundedRect(cx + x - 8, cy - 40, 16, 70, 5); g.fillStyle(0xdddddd, 0.85).fillCircle(cx + x, cy + 36, 10); }
+  });
+  mk(scene, 'boss_tiger', 340, 270, (g, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    g.fillStyle(0xe8832a).fillCircle(cx - 84, cy - 70, 34).fillCircle(cx + 84, cy - 70, 34); g.fillStyle(0x222).fillCircle(cx - 84, cy - 70, 16).fillCircle(cx + 84, cy - 70, 16);
+    g.fillStyle(0xf0902f).fillCircle(cx, cy, 112); g.lineStyle(6, 0x7a3a10).strokeCircle(cx, cy, 112);
+    g.fillStyle(0x1b1b1b); for (const [x, y, a] of [[-70, -30, 1], [-90, 10, 1], [-60, 50, 1], [70, -30, -1], [90, 10, -1], [60, 50, -1], [-24, -80, 1], [24, -80, -1], [0, -88, 0]] as number[][]) g.fillTriangle(cx + x, cy + y - 26, cx + x + 12 * (a || 1), cy + y, cx + x - 12 * (a || 1), cy + y);
+    g.fillStyle(0xf8e8c8).fillEllipse(cx, cy + 46, 90, 62);
+    g.fillStyle(0xffe14a).fillEllipse(cx - 38, cy - 6, 30, 22).fillEllipse(cx + 38, cy - 6, 30, 22); g.fillStyle(0x111).fillEllipse(cx - 38, cy - 6, 8, 20).fillEllipse(cx + 38, cy - 6, 8, 20);
+    g.fillStyle(0x222).fillTriangle(cx - 12, cy + 28, cx + 12, cy + 28, cx, cy + 42);
+    g.fillStyle(0xffffff).fillTriangle(cx - 22, cy + 56, cx - 10, cy + 56, cx - 16, cy + 82).fillTriangle(cx + 22, cy + 56, cx + 10, cy + 56, cx + 16, cy + 82);
+    g.fillStyle(0xc4382f).fillRoundedRect(cx - 50, cy - 108, 100, 16, 6); star(g, cx, cy - 100, 10, 5, 0xffd23f);
+  });
+  void polygonBlob; void (null as unknown as G);
 }

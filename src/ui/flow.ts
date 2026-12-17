@@ -66,6 +66,7 @@ function showResults(res: MissionResult) {
     ${res.success ? `<div class="big medal">${medal}</div>` : ''}
     <p>⭐ <b class="stars">+${first.stars}</b> · XP +${first.xp}${first.levelUp ? ` · <span class="pill">${esc(t('levelUp'))} ${first.level}</span>` : ''}</p>
     ${nextShip}
+    ${res.success && res.missionId === 'vl_boss' ? `<p class="tc" style="font-size:18px">🎉 ${esc(t('expeditionDone'))}</p>` : ''}
     ${res.success && bonus ? `<h3>${esc(t('bonus'))}</h3>${bonus}` : ''}
     <p class="muted">${esc(t('time'))}: ${Math.round(res.time)} s · ${esc(t('kills'))}: ${res.kills}${res.rescued ? ` · 🧍 ${res.rescued}` : ''}</p>
     <div class="col" style="margin-top:10px">

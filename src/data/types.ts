@@ -51,4 +51,5 @@ export interface Region {
   freeFlight: { kind: string; w: number; from?: number }[];
   mapPos: { x: number; y: number }; // position on campaign map (0..1)
   bossSong?: string;
+  group?: 'world' | 'expedition'; requires?: string; // requires: region id whose boss must be beaten
 }

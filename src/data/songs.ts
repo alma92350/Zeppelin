@@ -95,6 +95,66 @@ export const SONGS: Record<string, Song> = {
     drums: ['k', n, n, 'h', n, n, 's', 'h', n, 'k', n, 'h', 's', n, n, 'h'],
     voices: { lead: 'harmonica', bass: 'bass', pad: 'pad', arp: 'pluck' },
   },
+  // Oom-pah accordion waltz-march
+  germany: {
+    bpm: 116, beatsPerBar: 4, stepsPerBar: 16, root: 48, scale: MAJ, chords: [0, 0, 3, 4],
+    lead: [
+      [4, n, n, 2, 4, n, 5, n, 4, n, 2, n, 0, n, n, n],
+      [2, n, n, 4, 5, n, 7, n, 5, n, 4, n, 2, n, n, n],
+    ],
+    bass: [0, n, n, n, 4, n, n, n, 0, n, n, n, 4, n, n, n],
+    arp: [0, 2, 4, 2, 0, 2],
+    drums: ['k', n, 'h', n, 's', n, 'h', n, 'k', n, 'h', n, 's', 'h', 's', n],
+    voices: { lead: 'accordion', bass: 'bass', pad: 'pad', arp: 'pluck' },
+  },
+  // Polka-ish strings in minor
+  poland: {
+    bpm: 124, beatsPerBar: 4, stepsPerBar: 16, root: 45, scale: MIN, chords: [0, 5, 3, 4],
+    lead: [
+      [0, n, 2, n, 4, n, 2, n, 0, n, 2, n, 4, 5, 4, n],
+      [5, n, 4, n, 2, n, 4, n, 5, n, 7, n, 4, n, n, n],
+    ],
+    bass: [0, n, 4, n, 0, n, 4, n, 0, n, 4, n, 0, n, 4, n],
+    arp: [0, 2, 4, 7, 4, 2],
+    drums: ['k', n, 'h', 's', 'k', n, 'h', 's', 'k', n, 'h', 's', 'k', 'h', 's', 'h'],
+    voices: { lead: 'strings', bass: 'bass', pad: 'pad', arp: 'pluck' },
+  },
+  // Balalaika-style plucks, brooding
+  russia: {
+    bpm: 104, beatsPerBar: 4, stepsPerBar: 16, root: 43, scale: PMIN, chords: [0, 0, 3, 2],
+    lead: [
+      [4, 3, 4, 3, 2, n, 0, n, 2, 3, 2, 3, 4, n, 2, n],
+      [3, n, 2, n, 0, n, n, n, 2, 3, 4, 3, 2, n, n, n],
+    ],
+    bass: [0, n, n, n, 0, n, 2, n, 0, n, n, n, 3, n, 2, n],
+    arp: [0, 2, 3, 2, 0, 2, 4, 2],
+    drums: ['k', n, n, 'h', n, 'h', 's', n, 'k', n, 'k', 'h', n, 'h', 's', 'h'],
+    voices: { lead: 'pluck', bass: 'bass', pad: 'strings', arp: 'pluck' },
+  },
+  // Slow, wide, icy
+  siberia: {
+    bpm: 80, beatsPerBar: 4, stepsPerBar: 16, root: 41, scale: PMIN, chords: [0, 3, 2, 0],
+    lead: [
+      [7, n, n, n, 5, n, n, n, 4, n, n, n, 2, n, n, n],
+      [4, n, n, n, 2, n, 0, n, 2, n, n, n, n, n, n, n],
+    ],
+    bass: [0, n, n, n, n, n, n, n, 0, n, n, n, 2, n, n, n],
+    arp: [0, 4, 7, 4],
+    drums: ['k', n, n, n, 's', n, n, 'h', 'k', n, n, n, 's', n, 'h', n],
+    voices: { lead: 'bell', bass: 'bass', pad: 'strings', arp: 'bell' },
+  },
+  // Triumphant brass for the last stretch
+  vladivostok: {
+    bpm: 112, beatsPerBar: 4, stepsPerBar: 16, root: 47, scale: MAJ, chords: [0, 5, 3, 4],
+    lead: [
+      [0, n, 2, n, 4, n, 7, n, 5, n, 4, n, 2, n, n, n],
+      [4, n, 5, n, 7, n, 9, n, 7, n, 5, n, 4, n, 2, n],
+    ],
+    bass: [0, n, n, 0, n, n, 4, n, 0, n, n, 0, n, 4, n, n],
+    arp: [0, 2, 4, 7, 4, 2],
+    drums: ['k', n, 'h', n, 's', 'h', n, 'h', 'k', 'k', 'h', n, 's', 'h', 'k', 'h'],
+    voices: { lead: 'brass', bass: 'bass', pad: 'strings', arp: 'pluck' },
+  },
   // Tense minor
   boss: {
     bpm: 138, beatsPerBar: 4, stepsPerBar: 16, root: 43, scale: MIN, chords: [0, 0, 5, 4],

@@ -45,9 +45,8 @@ export function openHome() {
 
 // ======================= CAMPAIGN =======================
 export function regionUnlocked(id: string): boolean {
-  const i = REGIONS.findIndex((r) => r.id === id);
-  if (i <= 0) return true;
-  return missionDone(BOSS_OF[REGIONS[i - 1].id]);
+  const req = regionById(id).requires;
+  return !req || missionDone(BOSS_OF[req]);
 }
 export function missionUnlocked(m: Mission): boolean {
   if (!regionUnlocked(m.region)) return false;
@@ -55,20 +54,23 @@ export function missionUnlocked(m: Mission): boolean {
   return idx <= 0 || missionDone(list[idx - 1].id);
 }
 let selRegion = 'france';
+const PIN: Record<string, string> = { france: '🗼', alps: '🏔️', atlantic: '🌊', andes: '🦙', canyon: '🏜️', germany: '🏰', poland: '🌾', russia: '⛪', siberia: '❄️', vladivostok: '⚓' };
 export function openCampaign(region = selRegion) {
-  selRegion = region; const r = regionById(region);
+  selRegion = region; const r = regionById(region); const grp = r.group ?? 'world';
   const list = missionsOfRegion(region);
   const doneCount = list.filter((m) => missionDone(m.id)).length;
   const freeOk = regionUnlocked(region) && doneCount >= 3;
   const n = showScreen(h(`<div class="screen solid"><div class="panel wide">
     <div class="topbar"><h2>🗺️ ${L('Campagne', 'Campaign')}</h2>${statusBar()}<button data-a="back" class="small">⬅ ${L('Menu', 'Menu')}</button></div>
-    <div class="map">${REGIONS.map((rg) => `<button class="pin ${rg.id === region ? 'sel' : ''} ${regionUnlocked(rg.id) ? '' : 'lock'}" data-region="${rg.id}" style="left:${rg.mapPos.x * 100}%;top:${rg.mapPos.y * 100}%"><span>${{ france: '🗼', alps: '🏔️', atlantic: '🌊', andes: '🦙', canyon: '🏜️' }[rg.id]}</span>${esc(bi(rg.name))}</button>`).join('')}</div>
+    <div class="row" style="margin:4px 0">${(['world', 'expedition'] as const).map((gp) => `<button class="small ${grp === gp ? 'primary' : ''}" data-group="${gp}">${gp === 'world' ? '🌍 ' + L('Monde', 'World') : '🚂 ' + L('Expédition Eurasie → Vladivostok', 'Eurasia Expedition → Vladivostok')}</button>`).join('')}</div>
+    <div class="map ${grp}">${REGIONS.filter((rg) => (rg.group ?? 'world') === grp).map((rg) => `<button class="pin ${rg.id === region ? 'sel' : ''} ${regionUnlocked(rg.id) ? '' : 'lock'}" data-region="${rg.id}" style="left:${rg.mapPos.x * 100}%;top:${rg.mapPos.y * 100}%"><span>${PIN[rg.id] ?? '📍'}</span>${esc(bi(rg.name))}</button>`).join('')}</div>
     <h3>${esc(bi(r.name))} <span class="muted">— ${esc(bi(r.tag))}</span></h3>
     ${regionUnlocked(region) ? '' : `<p class="muted">🔒 ${L('Terminez le boss de la région précédente pour débloquer.', 'Beat the previous region\'s boss to unlock.')}</p>`}
     <div class="col">${list.length ? list.map((m) => missionCard(m)).join('') : `<p class="muted">${L('Bientôt disponible…', 'Coming soon…')}</p>`}
       ${freeCard(region, freeOk)}</div>
   </div></div>`));
   on(n, '[data-region]', (_e, el) => openCampaign(el.dataset.region!));
+  on(n, '[data-group]', (_e, el) => openCampaign(el.dataset.group === 'expedition' ? 'germany' : 'france'));
   on(n, '[data-m]', (_e, el) => { audio.unlock(); audio.sfx('click'); openBriefing(el.dataset.m!); });
   on(n, '[data-a=back]', () => openHome());
 }

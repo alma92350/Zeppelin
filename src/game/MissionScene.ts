@@ -30,7 +30,7 @@ interface Drop { spr: Phaser.GameObjects.Image; x: number; y: number; t: number;
 interface Checkpoint { dist: number; snap: { hull: number; fuel: number; gas: number; ammo: Ship['ammo']; supplies: number; water: number; cargo: number }; ms: MState }
 
 let uid = 1;
-const BOSS_REWARD: Record<string, number> = { baron: 150, eagle: 200, leviathan: 250, condor: 300, train: 400 };
+const BOSS_REWARD: Record<string, number> = { baron: 150, eagle: 200, leviathan: 250, condor: 300, train: 400, kaiser: 500, colossus: 550, bear: 600, icebreaker: 650, tiger: 800 };
 
 export class MissionScene extends Phaser.Scene {
   mission!: Mission; region!: Region; ship!: Ship; inp!: InputManager; runner!: Runner; hud!: Hud;

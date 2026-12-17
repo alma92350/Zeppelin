@@ -230,6 +230,51 @@ export function ensureGround(scene: Phaser.Scene, region: string) {
         for (let i = 0; i < 40; i++) { const x = rnd.between(0, S), y = rnd.between(0, S); g.fillStyle(0x6b9a4a, 0.8).fillCircle(x, y, rnd.between(2, 4)); }
         break;
       }
+      case 'germany': {
+        g.fillStyle(0x3f7d3a).fillRect(0, 0, S, S);
+        for (let i = 0; i < 26; i++) { const x = rnd.between(0, S), y = rnd.between(0, S), r = rnd.between(40, 90); wrap(S, x, y, r, (X, Y) => polygonBlob(g, X, Y, r, rnd, rnd.pick([0x2d6b34, 0x245a2c, 0x34763a]), 0.95, 10, 0.35)); }
+        for (let i = 0; i < 9; i++) { const x = rnd.between(0, 440), y = rnd.between(0, 480); g.fillStyle(rnd.pick([0xa6d46a, 0xd9d37a, 0x8fc15f])).fillRect(x, y, rnd.between(50, 90), rnd.between(36, 60)); }
+        for (let i = 0; i < 160; i++) { const x = rnd.between(0, S), y = rnd.between(0, S); g.fillStyle(0x1d4a26, 0.9).fillTriangle(x, y - 9, x - 6, y + 4, x + 6, y + 4); }
+        const rh = (lw: number, c: number, a: number) => { g.lineStyle(lw, c, a).beginPath(); for (let y = -10; y <= S + 10; y += 6) { const x = 170 + 70 * Math.sin((y / S) * Math.PI * 2); y === -10 ? g.moveTo(x, y) : g.lineTo(x, y); } g.strokePath(); };
+        rh(30, 0x4a8fb8, 1); rh(10, 0x9ad4ee, 0.7);
+        for (let i = 0; i < 8; i++) { const x = rnd.between(260, 500), y = rnd.between(20, S - 30); g.fillStyle(0xf0e3c8).fillRect(x, y, 16, 12); g.fillStyle(0xb53a2a).fillTriangle(x - 2, y, x + 18, y, x + 8, y - 9); g.lineStyle(1, 0x5a3a1a, 0.8).lineBetween(x, y + 6, x + 16, y + 6); }
+        break;
+      }
+      case 'poland': {
+        g.fillStyle(0xe6c75a).fillRect(0, 0, S, S);
+        for (let y = 0; y < S; y += 60) for (let x = 0; x < S; x += 90) { g.fillStyle(rnd.pick([0xf0d66a, 0xd9b84a, 0x9fc65a, 0xe8c34f, 0xbfd070])).fillRect(x + 2, y + 2, 86, 56); g.lineStyle(2, 0x000000, 0.05); for (let i = 6; i < 56; i += 9) g.lineBetween(x + 2, y + 2 + i, x + 88, y + 2 + i); }
+        for (let i = 0; i < 5; i++) { const x = rnd.between(0, S), y = rnd.between(0, S); wrap(S, x, y, 70, (X, Y) => { polygonBlob(g, X, Y, 52, rnd, 0x3a8fd0, 0.97, 11, 0.4); polygonBlob(g, X, Y, 38, rnd, 0x5cb4ec, 0.9, 10, 0.3); }); }
+        for (let i = 0; i < 70; i++) { const x = rnd.between(0, S), y = rnd.between(0, S); g.fillStyle(0x5f9a3a, 0.9).fillCircle(x, y, rnd.between(3, 6)); }
+        for (let i = 0; i < 7; i++) { const x = rnd.between(10, 500), y = rnd.between(20, S - 30); g.fillStyle(0xf4ead5).fillRect(x, y, 16, 12); g.fillStyle(0xc2362b).fillTriangle(x - 2, y, x + 18, y, x + 8, y - 9); }
+        break;
+      }
+      case 'russia': {
+        g.fillStyle(0x6f9a4a).fillRect(0, 0, S, S);
+        for (let i = 0; i < 24; i++) { const x = rnd.between(0, S), y = rnd.between(0, S), r = rnd.between(40, 100); wrap(S, x, y, r, (X, Y) => polygonBlob(g, X, Y, r, rnd, rnd.pick([0x5f8a3f, 0x8aa84a, 0xb5a24a, 0x4d7a3a]), 0.9, 10, 0.35)); }
+        for (let i = 0; i < 110; i++) { const x = rnd.between(0, S), y = rnd.between(0, S); g.fillStyle(0xf2f0e0, 0.9).fillRect(x, y - 6, 2, 10); g.fillStyle(0x3d7a35).fillCircle(x + 1, y - 8, 4); }
+        const vg = (lw: number, c: number, a: number) => { g.lineStyle(lw, c, a).beginPath(); for (let y = -10; y <= S + 10; y += 6) { const x = 300 + 110 * Math.sin((y / S) * Math.PI * 2 + 1); y === -10 ? g.moveTo(x, y) : g.lineTo(x, y); } g.strokePath(); };
+        vg(46, 0x3b78b0, 1); vg(16, 0x8fc4ee, 0.7);
+        for (let i = 0; i < 6; i++) { const x = rnd.between(20, 240), y = rnd.between(20, S - 30); g.fillStyle(0xe8dcc0).fillRect(x, y, 18, 14); g.fillStyle(0x6b4a2b).fillTriangle(x - 2, y, x + 20, y, x + 9, y - 9); g.fillStyle(0xffd23f).fillCircle(x + 9, y - 12, 4); }
+        break;
+      }
+      case 'siberia': {
+        g.fillStyle(0xdfe8ee).fillRect(0, 0, S, S);
+        for (let i = 0; i < 14; i++) { const x = rnd.between(0, S), y = rnd.between(0, S), r = rnd.between(40, 100); wrap(S, x, y, r, (X, Y) => polygonBlob(g, X, Y, r, rnd, rnd.pick([0xc9d8e2, 0xeef4f8, 0xb4c8d6]), 0.9, 9, 0.4)); }
+        for (let i = 0; i < 260; i++) { const x = rnd.between(0, S), y = rnd.between(0, S); g.fillStyle(rnd.pick([0x1f4d3a, 0x2b6246, 0x173f2e]), 0.95).fillTriangle(x, y - 12, x - 7, y + 5, x + 7, y + 5); g.fillStyle(0xffffff, 0.85).fillTriangle(x, y - 12, x - 3, y - 4, x + 3, y - 4); }
+        for (let i = 0; i < 3; i++) { const x = rnd.between(120, 420), y = rnd.between(0, S); wrap(S, x, y, 90, (X, Y) => { polygonBlob(g, X, Y, 70, rnd, 0x9fd0e8, 0.97, 12, 0.3); polygonBlob(g, X, Y, 54, rnd, 0xcfeaf6, 0.9, 11, 0.25); g.lineStyle(2, 0xffffff, 0.7).lineBetween(X - 30, Y - 10, X + 20, Y + 14); }); }
+        break;
+      }
+      case 'vladivostok': {
+        g.fillStyle(0x2a7fc0).fillRect(0, 0, S, S);
+        for (let i = 0; i < 24; i++) { const x = rnd.between(0, S), y = rnd.between(0, S), r = rnd.between(50, 120); wrap(S, x, y, r, (X, Y) => g.fillStyle(i % 2 ? 0x3590d0 : 0x2370ae, 0.5).fillCircle(X, Y, r)); }
+        const edge = (y: number) => 300 + 70 * Math.sin((y / S) * Math.PI * 2) + 22 * Math.sin((y / S) * Math.PI * 6);
+        g.fillStyle(0x5f9a5a).beginPath().moveTo(0, -10); for (let y = -10; y <= S + 10; y += 6) g.lineTo(edge(y), y); g.lineTo(0, S + 10).closePath().fillPath();
+        g.lineStyle(8, 0xf2e6b8, 1).beginPath(); for (let y = -10; y <= S + 10; y += 6) { y === -10 ? g.moveTo(edge(y), y) : g.lineTo(edge(y), y); } g.strokePath();
+        for (let i = 0; i < 24; i++) { const y = rnd.between(0, S), x = rnd.between(10, Math.max(20, edge(y) - 40)); polygonBlob(g, x, y, rnd.between(20, 50), rnd, rnd.pick([0x4d8a4d, 0x6fae62, 0x3f7a45]), 0.9, 9, 0.35); }
+        for (let i = 0; i < 40; i++) { const y = rnd.between(0, S), x = rnd.between(120, Math.max(130, edge(y) - 16)); g.fillStyle(rnd.pick([0xcfd6dc, 0xb8c0c8, 0xe6dcc4])).fillRect(x, y, rnd.between(10, 18), rnd.between(10, 16)); g.fillStyle(0xb5483a).fillRect(x, y, 5, 4); }
+        for (let i = 0; i < 50; i++) { const x = rnd.between(0, S), y = rnd.between(0, S); if (x > edge(y) + 14) { g.lineStyle(3, 0xcdeaff, 0.6).beginPath().arc(x, y, 12, Math.PI * 1.1, Math.PI * 1.9).strokePath(); } }
+        break;
+      }
       default: g.fillStyle(0x7cc576).fillRect(0, 0, S, S);
     }
   });
