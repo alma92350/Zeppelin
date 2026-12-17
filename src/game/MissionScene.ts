@@ -69,6 +69,9 @@ export class MissionScene extends Phaser.Scene {
     const m = this.mission; const r = this.region;
     this.ents = []; this.bullets = []; this.pickups = []; this.drops = []; this.clouds = []; this.smokes = []; this.rain = [];
     this.ended = false; this.won = false; this.paused = false; this.winTimer = -1;
+    // Phaser reuses this scene object between missions: reset every per-run field here.
+    this.distance = 0; this.scroll = SCROLL_BASE; this.checkpoint = undefined; this.endTimer = 0; this.nextCloud = 0; this.alarmT = 0; this.threat = 0; this.refuelT = 0; this.lightningT = 8;
+    this.boardTarget = null; this.boarding = false; this.fpsT = 0; this.corridor = [];
     this.mstate = newMState(); this.windX = 0; this.windTarget = (r.baseWind ?? 0) * 0.4;
     this.weather = { type: 'clear', intensity: 0, target: 0 }; this.corridor = [];
     this.assist = this.deaths >= 3 ? 0.8 : 1;

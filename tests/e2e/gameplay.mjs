@@ -48,6 +48,18 @@ const { page, start, scene, check, done } = await boot();
   await p.ctx.close();
 }
 
+// ---- a new mission starts from zero (no state leaking from the previous one) ----
+{
+  const p = await page({ viewport: { width: 540, height: 960 } });
+  await start(p, 'fr_01');
+  await scene(p, (s) => { s.ship.hull = 1e6; s.distance = 6000; s.setCheckpoint(); });
+  await start(p, 'fr_02');
+  await p.waitForTimeout(1500);
+  const r = await scene(p, (s) => ({ d: s.distance, cp: !!s.checkpoint, ended: s.ended }));
+  check(r.d < 600 && !r.cp && !r.ended, `second mission starts at distance 0 without a stale checkpoint (d=${Math.round(r.d)})`);
+  await p.ctx.close();
+}
+
 // ---- defeat explains why ----
 {
   const p = await page({ viewport: { width: 540, height: 960 } }, '?lang=en');
