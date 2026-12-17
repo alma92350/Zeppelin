@@ -18,6 +18,7 @@ const dict = {
     special_shield: 'Bouclier', special_boost: 'Surcharge', special_smoke: 'Fumée',
     victory: 'Mission accomplie !', defeat: 'Mission échouée',
     reason_destroyed: 'Votre dirigeable a été détruit.', reason_protect: 'Vous n\'avez pas protégé votre cible.', reason_incomplete: 'Objectifs non remplis.',
+    board: 'ABORDER', boardHint: '⚓ Entrée : aborder', weaken: 'Affaiblissez-le d\'abord !', bGrapple: 'Grappin', bCorridor: 'Assaut du pont', bDock: 'Transfert en vol', bGrappleH: 'Maintenez ESPACE / appuyez pour tendre le câble et gardez le curseur dans la zone verte.', bCorridorH: 'Touchez / cliquez les gardes (ou déplacez le viseur et ESPACE) avant qu\'ils ne disparaissent !', bDockH: 'Suivez la cible avec la souris / le doigt (ou ← →) pour synchroniser les vitesses.', bWin: 'Abordage réussi !', bFail: 'Repoussés !',
     stars: 'Étoiles', levelUp: 'Niveau', bonus: 'Bonus', time: 'Temps', kills: 'Victoires', retry: 'Réessayer', retryCp: 'Reprendre au point de contrôle', menu: 'Menu', next: 'Suivant', continue: 'Continuer',
   },
   en: {
@@ -36,6 +37,7 @@ const dict = {
     special_shield: 'Shield', special_boost: 'Boost', special_smoke: 'Smoke',
     victory: 'Mission accomplished!', defeat: 'Mission failed',
     reason_destroyed: 'Your airship was destroyed.', reason_protect: 'You failed to protect your target.', reason_incomplete: 'Objectives not met.',
+    board: 'BOARD', boardHint: '⚓ Enter: board', weaken: 'Weaken it first!', bGrapple: 'Grapple', bCorridor: 'Deck assault', bDock: 'Mid-air transfer', bGrappleH: 'Hold SPACE / press to tighten the cable and keep the cursor in the green zone.', bCorridorH: 'Tap / click the guards (or move the crosshair and press SPACE) before they vanish!', bDockH: 'Follow the target with the mouse / finger (or ← →) to match speeds.', bWin: 'Boarding successful!', bFail: 'Repelled!',
     stars: 'Stars', levelUp: 'Level', bonus: 'Bonus', time: 'Time', kills: 'Kills', retry: 'Retry', retryCp: 'Resume at checkpoint', menu: 'Menu', next: 'Next', continue: 'Continue',
   },
 } as const;

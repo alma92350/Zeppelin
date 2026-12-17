@@ -12,6 +12,7 @@ import { computeStats } from '../systems/stats';
 import { settings } from '../systems/settings';
 import { Ship } from './Ship';
 import { AI } from './ai';
+import { spawnBoss } from './boss';
 import { newMState, type MState } from './state';
 import { Runner, evalObjective, evaluateResult } from './runner';
 import { Hud } from './hud';
@@ -29,6 +30,7 @@ interface Drop { spr: Phaser.GameObjects.Image; x: number; y: number; t: number;
 interface Checkpoint { dist: number; snap: { hull: number; fuel: number; gas: number; ammo: Ship['ammo']; supplies: number; water: number; cargo: number }; ms: MState }
 
 let uid = 1;
+const BOSS_REWARD: Record<string, number> = { baron: 150, eagle: 200, leviathan: 250, condor: 300, train: 400 };
 
 export class MissionScene extends Phaser.Scene {
   mission!: Mission; region!: Region; ship!: Ship; inp!: InputManager; runner!: Runner; hud!: Hud;
@@ -52,6 +54,7 @@ export class MissionScene extends Phaser.Scene {
   private quality = 1; private fpsAvg = 60; private fpsT = 0;
   private payloadCaps = { water: 0 };
   deaths = 0;
+  boardTarget: Ent | null = null; private boardHint!: Phaser.GameObjects.Text; private boardKind: 'grapple' | 'corridor' = 'grapple'; private boarding = false;
 
   constructor() { super('Mission'); }
 
@@ -93,12 +96,15 @@ export class MissionScene extends Phaser.Scene {
     this.inp = new InputManager(this);
     if (settings.autoFire !== null) this.inp.autoFire = settings.autoFire;
     this.hud = new Hud(this);
+    this.boardHint = this.add.text(0, 0, '', { fontFamily: 'system-ui, sans-serif', fontSize: '16px', color: '#fff', stroke: '#0b2a4a', strokeThickness: 5, fontStyle: 'bold' }).setOrigin(0.5).setDepth(30);
+    this.boarding = false; this.boardTarget = null;
+    bus.off('boarding:done'); bus.on('boarding:done', this.onBoardDone, this);
     this.runner = new Runner(this, m);
     this.cameras.main.setBackgroundColor('#0b2a4a');
 
     this.input.keyboard?.on('keydown-ESC', () => { /* handled via input edge */ });
     this.game.events.on(Phaser.Core.Events.BLUR, this.onBlur, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.game.events.off(Phaser.Core.Events.BLUR, this.onBlur, this); audio.stopAllLoops(); bus.emit('mission:shutdown'); });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { bus.off('boarding:done', this.onBoardDone, this); this.game.events.off(Phaser.Core.Events.BLUR, this.onBlur, this); audio.stopAllLoops(); bus.emit('mission:shutdown'); });
 
     // start / resume from checkpoint
     if (this.startCheckpoint) {
@@ -125,6 +131,8 @@ export class MissionScene extends Phaser.Scene {
     this.paused = p; bus.emit('mission:paused', p);
     if (p) { audio.loopLevel('engine', 0); } 
   }
+
+  spawnBoss(id: string) { spawnBoss.call(this, id); }
 
   // ======================= spawning =======================
   spawn(kind: string, x: number, y?: number, opts: Record<string, any> = {}): Ent {
@@ -264,6 +272,13 @@ export class MissionScene extends Phaser.Scene {
       else for (const [k, c] of d.drops ?? []) if (Math.random() < c) this.spawnPickup(k, e.x, e.y);
       if (d.stars) this.addStars(d.stars, e.x, e.y);
     }
+    if (e.data.isBoss) {
+      ms.bossDead = true; this.hud.setBoss('', 0, false);
+      for (let i = 0; i < 7; i++) this.time.delayedCall(i * 160, () => this.explode(e.x + Phaser.Math.Between(-70, 70), e.y + Phaser.Math.Between(-50, 50), 2.4));
+      for (let i = 0; i < 12; i++) this.spawnPickup(i % 4 === 0 ? 'star25' : 'star5', e.x + Phaser.Math.Between(-120, 120), e.y + Phaser.Math.Between(-40, 60));
+      this.addStars(BOSS_REWARD[e.data.boss] ?? 200, e.x, e.y); this.cameras.main.flash(300, 255, 255, 255);
+      audio.setIntensity(0.2);
+    }
     bus.emit('kill', e);
     this.removeEnt(e);
   }
@@ -349,6 +364,7 @@ export class MissionScene extends Phaser.Scene {
     this.updateClouds(dt, time);
     this.updateSmokes(dt);
     this.shipCollisions(dt);
+    this.updateBoarding(inp);
     this.updateAudio(dt);
     this.checkEnd(dt);
   }
@@ -619,6 +635,36 @@ export class MissionScene extends Phaser.Scene {
     }
   }
 
+  // ---------- boarding ----------
+  private updateBoarding(inp: InputState) {
+    const sh = this.ship; let best: Ent | null = null; let bd = 170;
+    for (const e of this.ents) {
+      if (e.dead || (!e.def.boardable && e.kind !== 'stranded')) continue;
+      if ((e.data.boardCd ?? 0) > 0) { e.data.boardCd -= 1 / 60; continue; }
+      const d = Math.hypot(e.x - sh.x, e.y - sh.y); if (d < bd) { bd = d; best = e; }
+    }
+    this.boardTarget = best;
+    if (!best) { this.boardHint.setText(''); return; }
+    const weak = best.def.boardable && best.hp > best.maxHp * 0.75;
+    this.boardHint.setPosition(best.x, best.y - best.def.r - 20).setText(weak ? t('weaken') : t('boardHint')).setColor(weak ? '#ffb3b3' : '#9dffb8');
+    if (inp.boardPressed && !weak && !this.boarding) this.startBoarding(best);
+  }
+  private startBoarding(e: Ent) {
+    this.boarding = true;
+    const kind = e.kind === 'stranded' ? 'dock' : (this.boardKind = this.boardKind === 'grapple' ? 'corridor' : 'grapple');
+    audio.sfx('grapple');
+    this.scene.pause();
+    this.scene.launch('Boarding', { kind, power: this.ship.stats.boardPower, entId: e.id });
+  }
+  private onBoardDone(r: { success: boolean; kind: string; entId: number }) {
+    this.boarding = false; this.scene.resume();
+    const e = this.ents.find((q) => q.id === r.entId); if (!e || e.dead) return;
+    if (r.success) {
+      if (e.kind === 'stranded') { this.mstate.rescued++; this.addStars(12, e.x, e.y); audio.sfx('rescue'); this.popup('+2 🧍', e.x, e.y, '#7dffb0', 24); e.dead = true; this.removeEnt(e); }
+      else { this.mstate.boarded++; this.addStars(40, e.x, e.y); this.spawnPickup('star25', e.x - 20, e.y); this.spawnPickup('repair', e.x + 20, e.y); this.spawnPickup('fuelcan', e.x, e.y + 20); e.data.disabled = true; this.killEnt(e, 'board'); }
+    } else { this.ship.hurt(14, true); e.data.boardCd = 6; e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.2); this.popup(t('bFail'), this.ship.x, this.ship.y - 60, '#ff9a8a', 22); }
+  }
+
   // ---------- audio ----------
   private updateAudio(dt: number) {
     const sh = this.ship; const sp = Math.min(1, Math.hypot(sh.vx, sh.vy) / sh.stats.speed + (sh.boostT > 0 ? 0.5 : 0));
@@ -664,7 +710,3 @@ export class MissionScene extends Phaser.Scene {
   get tagline() { return tt(this.mission.title); }
   get savedHint() { return save.stars; }
 }
-
-// ---- boss hook (implemented in game/boss.ts in a later stage) ----
-export interface MissionScene { spawnBoss(id: string): void }
-MissionScene.prototype.spawnBoss = function (this: MissionScene, id: string) { console.warn('boss not implemented', id); };

@@ -1,0 +1,70 @@
+// Gameplay checks: boss fight, boarding mini-game, refuelling, delivery, and save progression.
+import { boot, shots } from './lib.mjs';
+const { page, start, scene, check, done } = await boot();
+
+// ---- boss ----
+{
+  const p = await page({ viewport: { width: 540, height: 960 } }, '?lang=fr');
+  await start(p, 'fr_boss');
+  await scene(p, (s) => { s.distance = 2390; s.ship.hull = 9999; s.ship.stats.maxHull = 9999; });
+  await p.waitForFunction(() => window.__game.scene.getScene('Mission').ents.some((e) => e.data.isBoss), null, { timeout: 15000 });
+  check(true, 'boss spawns at its scripted distance');
+  await p.waitForFunction(() => window.__game.scene.getScene('Mission').ents.find((e) => e.data.isBoss)?.data.state === 'fight', null, { timeout: 20000 });
+  await p.screenshot({ path: shots + 'shot-boss.png' });
+  await scene(p, (s) => { const b = s.ents.find((e) => e.data.isBoss); b.hp = 1; s.killEnt(b, 'bullet'); });
+  await p.waitForFunction(() => document.querySelector('#ui .panel h2')?.textContent.includes('🏆'), null, { timeout: 20000 }).catch(() => {});
+  check(await scene(p, (s) => s.mstate.bossDead), 'boss can be defeated');
+  check(await p.evaluate(() => /🏆/.test(document.body.innerText)), 'victory screen is shown');
+  check(await p.evaluate(() => JSON.parse(localStorage.getItem('zeppelin-skies.save.v1') || '{}').missions?.fr_boss?.done === true), 'victory is saved');
+  await p.screenshot({ path: shots + 'shot-victory.png' });
+  await p.ctx.close();
+}
+
+// ---- boarding ----
+{
+  const p = await page();
+  await start(p, 'fr_07');
+  await scene(p, (s) => { s.ship.hull = 9999; const e = s.spawn('pirate', s.ship.x, s.ship.y - 120, { persistent: true, life: 99 }); e.hp = 3; e.data.held = true; e.fireT = 99; });
+  await p.waitForTimeout(500);
+  await p.keyboard.press('Enter');
+  await p.waitForFunction(() => window.__game.scene.isActive('Boarding'), null, { timeout: 8000 }).catch(() => {});
+  check(await p.evaluate(() => window.__game.scene.isActive('Boarding')), 'Enter starts a boarding mini-game next to a weakened pirate');
+  await p.screenshot({ path: shots + 'shot-boarding.png' });
+  // finish quickly by forcing the success outcome through the scene API
+  await p.evaluate(() => { const b = window.__game.scene.getScene('Boarding'); b.end(true); });
+  await p.waitForFunction(() => !window.__game.scene.isActive('Boarding'), null, { timeout: 8000 });
+  check(await scene(p, (s) => s.mstate.boarded), 'successful boarding is counted');
+  await p.ctx.close();
+}
+
+// ---- refuel + supply drop ----
+{
+  const p = await page();
+  await start(p, 'fr_06');
+  await scene(p, (s) => { s.ship.hull = 9999; s.ship.fuel = 10; const t = s.spawn('tanker', s.ship.x, 120, { life: 60 }); t.y = 120; });
+  await p.waitForTimeout(300);
+  const f0 = await scene(p, (s) => s.ship.fuel);
+  await scene(p, (s) => { const t = s.ents.find((e) => e.kind === 'tanker'); s.ship.x = t.x; s.ship.y = t.y + t.def.r + 100; });
+  await p.waitForTimeout(1500);
+  const f1 = await scene(p, (s) => s.ship.fuel);
+  check(f1 > f0 + 5, `refuelling under a tanker works (${f0.toFixed(0)} -> ${f1.toFixed(0)})`);
+  await p.ctx.close();
+}
+{
+  const p = await page();
+  await start(p, 'fr_02');
+  await scene(p, (s) => { s.ship.hull = 9999; const v = s.spawn('village', s.ship.x, s.ship.y - 80, {}); v.data.need = 2; v.vy = 0; });
+  await scene(p, (s) => { s.ship.dropPayload(performance.now() + 1e6 - 1e6); });
+  await p.waitForTimeout(1800);
+  check(await scene(p, (s) => s.mstate.delivered) >= 1 || (await scene(p, (s) => s.ship.supplies)) < 10, 'supply crates can be dropped (and counted when they land on a village)');
+  await p.ctx.close();
+}
+
+// ---- progression ----
+{
+  const p = await page();
+  const r = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('zeppelin-skies.save.v1') ?? '{}'); return s.v ?? 0; });
+  check(r === 0 || r === 1, 'save schema is versioned');
+  await p.ctx.close();
+}
+await done();

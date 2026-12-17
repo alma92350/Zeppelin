@@ -65,6 +65,7 @@ export class Hud {
     add(GAME_W - 150, GAME_H - 215, t('spc'), 'special', 0.6);
     add(58, GAME_H - 190, t('wpn'), 'weaponNext', 0.6);
     add(58, GAME_H - 110, t('pay'), 'payload', 0.6);
+    add(GAME_W - 270, GAME_H - 150, t('board'), 'board', 0.75);
   }
 
   toast(who: string, text: string) {
@@ -142,6 +143,7 @@ export class Hud {
       if (b.act === 'payload' && sh.payloads.length < 2) vis = false;
       if (b.act === 'weaponNext' && sh.stats.weapons.length < 2) vis = false;
       if (b.act === 'special' && !sh.stats.special) vis = false;
+      if (b.act === 'board' && !s.boardTarget) vis = false;
       if (b.act === 'altUp') { b.label.setText(sh.altTarget === 1 ? '▼' : '▲'); }
       b.c.setVisible(vis);
     });

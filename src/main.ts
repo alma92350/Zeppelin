@@ -4,6 +4,7 @@ import { GAME_H, GAME_W } from './core/constants';
 import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
 import { MissionScene } from './game/MissionScene';
+import { BoardingScene } from './scenes/BoardingScene';
 import { initFlow } from './ui/flow';
 import './ui/hub';
 import { openHome } from './ui/hub';
@@ -30,7 +31,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 3 },
   disableContextMenu: true,
-  scene: [BootScene, MenuScene, MissionScene],
+  scene: [BootScene, MenuScene, MissionScene, BoardingScene],
 });
 initFlow(game); setGame(game);
 let homeShown = false;

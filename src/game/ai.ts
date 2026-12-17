@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_H, GAME_W } from '../core/constants';
 import type { Ent, MissionScene } from './MissionScene';
+import { bossAI } from './boss';
 
 const clamp = Phaser.Math.Clamp;
 export type AiFn = (e: Ent, dt: number, s: MissionScene) => void;
@@ -47,6 +48,7 @@ export const AI: Record<string, AiFn> = {
     e.vx = d.vx0 + Math.sin(e.t * 2 + d.ph) * 14; e.vy = d.vy0 + Math.cos(e.t * 1.7 + d.ph) * 10; void dt;
   },
   static() { /* ground objects: scrolled by world */ },
+  boss: bossAI,
   convoy(e) { e.vy = -e.def.speed; },
   stormcloud(e) { e.vy = e.def.speed; e.vx = Math.sin(e.t * 0.2 + e.id) * 14; },
   ally(e, dt, s) {
