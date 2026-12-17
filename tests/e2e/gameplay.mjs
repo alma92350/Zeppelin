@@ -37,6 +37,17 @@ const { page, start, scene, check, done } = await boot();
   await p.ctx.close();
 }
 
+// ---- colour-blind markers ----
+{
+  const p = await page();
+  await p.evaluate(() => localStorage.setItem('zeppelin-skies.settings.v1', JSON.stringify({ colorBlind: true })));
+  await p.reload(); await p.waitForFunction(() => window.__game?.scene.isActive('Menu'), null, { timeout: 20000 });
+  await start(p, 'fr_01');
+  await scene(p, (s) => { s.spawn('biplane', 270, 200); s.spawn('tanker', 270, 300); });
+  check(await scene(p, (s) => s.ents.filter((e) => e.marker).length >= 2), 'colour-blind mode adds shape markers to aircraft');
+  await p.ctx.close();
+}
+
 // ---- refuel + supply drop ----
 {
   const p = await page();

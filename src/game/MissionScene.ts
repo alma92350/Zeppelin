@@ -20,7 +20,7 @@ import { t, tt } from '../i18n';
 import { save } from '../systems/save';
 
 export interface Ent {
-  id: number; kind: string; def: KindDef; spr: Phaser.GameObjects.Image; shadow?: Phaser.GameObjects.Image;
+  id: number; kind: string; def: KindDef; spr: Phaser.GameObjects.Image; shadow?: Phaser.GameObjects.Image; marker?: Phaser.GameObjects.Image;
   x: number; y: number; vx: number; vy: number; hp: number; maxHp: number; t: number; dead: boolean;
   data: Record<string, any>; fireT: number; flash: number; layer: Layer; frame: number; fa: number; scale: number;
 }
@@ -155,6 +155,7 @@ export class MissionScene extends Phaser.Scene {
     const e: Ent = { id: uid++, kind, def, spr, shadow, x, y: yy, vx: opts.vx ?? 0, vy: opts.vy ?? 0, hp: Math.max(1, Math.round(def.hp * hpMul)), maxHp: 0, t: 0, dead: false,
       data: { ...opts }, fireT: def.fire ? (def.fire.delay ?? 0.6 + Math.random()) : 99, flash: 0, layer: def.layer, frame: 0, fa: 0, scale };
     e.maxHp = e.hp;
+    if (settings.colorBlind && !def.decor && !def.zone && def.hp < 900 && def.r > 0) e.marker = this.add.image(x, yy, def.faction === 'foe' ? 'marker_foe' : def.faction === 'friend' ? 'marker_friend' : 'marker_neutral').setDepth(9).setAlpha(0.95);
     if (kind === 'balloon') e.spr.setTexture('balloon' + Phaser.Math.Between(0, 3));
     this.ents.push(e);
     return e;
@@ -284,7 +285,7 @@ export class MissionScene extends Phaser.Scene {
   }
   xpGain = 0;
 
-  private removeEnt(e: Ent) { e.dead = true; e.spr.destroy(); e.shadow?.destroy(); }
+  private removeEnt(e: Ent) { e.dead = true; e.spr.destroy(); e.shadow?.destroy(); e.marker?.destroy(); }
 
   // ======================= drops (bomb / supply / water) =======================
   dropThing(type: 'bomb' | 'supply' | 'water', x: number, y: number) {
@@ -378,7 +379,7 @@ export class MissionScene extends Phaser.Scene {
       AI[e.def.ai]?.(e, dt, this);
       e.x += e.vx * dt; e.y += e.vy * dt + (e.def.ground ? this.scroll * dt : (e.def.ai === 'drift' || e.def.ai === 'flock' ? this.scroll * 0.35 * dt : 0));
       if (e.def.ground && (e.def.ai === 'static')) { /* world-fixed */ }
-      e.spr.setPosition(e.x, e.y);
+      e.spr.setPosition(e.x, e.y); e.marker?.setPosition(e.x, e.y - e.def.r * e.scale - 12);
       if (!e.def.ground && (e.vx || e.vy) && ['swoop', 'strafe', 'chase', 'flock', 'ally'].includes(e.def.ai)) {
         const target = Math.atan2(e.vy, e.vx) + Math.PI / 2; e.fa = Phaser.Math.Angle.RotateTo(e.fa, target, 4 * dt); e.spr.setRotation(e.fa);
       } else if (e.def.ai === 'convoy') e.spr.setRotation(0);

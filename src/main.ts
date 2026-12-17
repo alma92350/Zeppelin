@@ -39,3 +39,6 @@ bus.on('menu:ready', () => { if (!homeShown) { homeShown = true; openHome(); } }
 document.addEventListener('visibilitychange', () => (document.hidden ? audio.suspend() : audio.resume()));
 (window as unknown as { __game: Phaser.Game; __flow: typeof flow }).__game = game;
 (window as unknown as { __flow: typeof flow }).__flow = flow;
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !location.hostname.match(/^(localhost|127\.)/)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => undefined));
+}

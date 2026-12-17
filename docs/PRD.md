@@ -471,3 +471,18 @@ Screen shake (scaled, optional), hit-stop (30–60 ms), squash & stretch on pick
 - **Workshop / Hangar** — upgrade shop, on the hub screen or floating mid-mission.
 - **Medal** — Bronze/Silver/Gold mission rating.
 - **Checkpoint** — mid-mission respawn point.
+
+## 16. Implementation notes — decisions taken during the build
+
+The shipped game follows this PRD with the following deliberate deviations:
+
+- **Phaser 3.90 pinned** (npm's default is now Phaser 4); Vite + strict TypeScript.
+- **DOM menu layer** (`#ui`) over the canvas for hub, workshop, settings and help; the in-mission HUD is drawn by Phaser.
+- **Upgrades are global across hulls** (stars buy slot tiers that carry over when you change airship).
+- **No explicit throttle**: forward scroll is steady, vertical position implicitly controls speed. Missions run ~2–3 minutes.
+- **Keys:** E/Q weapon, C payload, R/F altitude, Enter board, B bomb/drop (physical codes, remappable).
+- **Boarding freezes the world** while a short mini-game plays (grapple timing, corridor strike, rescue dock).
+- **Mission data is TypeScript** (typed script helpers in `src/data/kit.ts`) instead of JSON files.
+- **100 % procedural art and audio**; no asset pipeline.
+- **PWA** with a minimal network-first service worker (offline after first visit).
+- Campaign: 8 France missions + boss, then 5 + boss per other region; each region unlocks when the previous region's boss falls.
