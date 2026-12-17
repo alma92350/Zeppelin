@@ -31,7 +31,7 @@ Keys are bound by physical position (`KeyboardEvent.code`) and are remappable in
 ## Content
 
 - **World campaign:** 5 regions × 5 missions + a boss each (France has 8 + boss).
-- **Eurasia Expedition** (unlocked after the France boss): Germany → Poland → Russia → Siberia → **Vladivostok**, 22 more missions and 5 more bosses with new landscapes and music.
+- **Eurasia Expedition** (unlocked after the France boss): Germany → Poland → Russia → Siberia → **Vladivostok**, 24 more missions and 5 more bosses with new landscapes and music.
 - Mission types: patrol, humanitarian, evacuation, escort, bombing, refuelling, recon, firefighting, race, boarding, rescue.
 - 7 airship generations with 9 global upgrade slots, workshop unlocks, liveries, emblems and trails.
 - Endless **Free flight** per region. Difficulty, assist, colour-blind markers, flash limiter, reduced motion, HUD scale, left-handed layout.

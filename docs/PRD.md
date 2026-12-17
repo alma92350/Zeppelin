@@ -504,7 +504,7 @@ The shipped game follows this PRD with the following deliberate deviations:
 - FR-X2: Germany unlocks when the France boss is beaten; each following country unlocks when the previous country's boss is beaten (data: `Region.requires`, `Region.group`).
 - FR-X3: each country has its own procedural ground art, regional music (accordion march, polka strings, balalaika, icy bells, triumphant brass), free-flight table and boss (new sprite + pattern set).
 - FR-X4: beating the Amur Tiger shows the arrival message "You reached Vladivostok! The Eurasia Expedition is complete."
-- FR-X5: all 22 new missions reuse the existing mission-script engine; no new engine mechanics are required.
+- FR-X5: all 24 new missions reuse the existing mission-script engine; no new engine mechanics are required.
 - Out of scope for this release: a dedicated end credits sequence, expedition-only airships, a persistent "distance travelled" counter.
 
 ## 18. Test strategy and regression catalogue
