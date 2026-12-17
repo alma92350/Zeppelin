@@ -10,12 +10,13 @@
       html, body { margin: 0; height: 100%; background: #0b2a4a; overflow: hidden;
         touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
         -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-      #game { position: fixed; inset: 0; }
+      #game { position: fixed; inset: 0; } #ui { position: fixed; inset: 0; }
       canvas { display: block; touch-action: none; }
     </style>
   </head>
   <body>
     <div id="game"></div>
+    <div id="ui"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

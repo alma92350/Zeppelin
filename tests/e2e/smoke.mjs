@@ -40,14 +40,16 @@ const start = async (p) => { await p.keyboard.press('Enter'); await p.waitForFun
 await run('keyboard', { viewport: { width: 540, height: 960 } }, async (p) => {
   await start(p);
   const x0 = await shipX(p);
-  await p.keyboard.down('KeyA'); await p.waitForTimeout(600); await p.keyboard.up('KeyA'); // AZERTY "Q"
-  if (!((await shipX(p)) < x0 - 20)) fail('Q/KeyA did not move ship left');
+  await p.keyboard.down('KeyA'); // AZERTY "Q"
+  await p.waitForFunction((x) => window.__game.scene.getScene('Mission').ship.x < x - 20, x0, { timeout: 8000 }).catch(() => fail('Q/KeyA did not move ship left'));
+  await p.keyboard.up('KeyA');
   const y0 = await shipY(p);
-  await p.keyboard.down('KeyW'); await p.waitForTimeout(600); await p.keyboard.up('KeyW'); // AZERTY "Z"
-  if (!((await shipY(p)) < y0 - 20)) fail('Z/KeyW did not move ship up');
-  await p.keyboard.down('ArrowRight'); await p.waitForTimeout(600); await p.keyboard.up('ArrowRight');
+  await p.keyboard.down('KeyW'); // AZERTY "Z"
+  await p.waitForFunction((y) => window.__game.scene.getScene('Mission').ship.y < y - 20, y0, { timeout: 8000 }).catch(() => fail('Z/KeyW did not move ship up'));
+  await p.keyboard.up('KeyW');
+  await p.keyboard.down('ArrowRight'); await p.waitForTimeout(500); await p.keyboard.up('ArrowRight');
   await p.keyboard.down('Space'); await p.waitForTimeout(400); await p.keyboard.up('Space');
-  const bullets = await p.evaluate(() => window.__game.scene.getScene('Mission').bullets.getChildren().filter((b) => b.active).length);
+  const bullets = await p.evaluate(() => window.__game.scene.getScene('Mission').bullets.length);
   if (!bullets) fail('Space did not fire');
   await p.screenshot({ path: new URL('../../test-results/shot-desktop.png', import.meta.url).pathname });
 });
@@ -58,8 +60,7 @@ await run('mouse', { viewport: { width: 1280, height: 800 } }, async (p) => {
   const box = await p.evaluate(() => { const r = window.__game.canvas.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
   const x0 = await shipX(p);
   await p.mouse.move(box.x + box.w * 0.9, box.y + box.h * 0.5);
-  await p.waitForTimeout(1200);
-  if (!((await shipX(p)) > x0 + 40)) fail('mouse steering did not move ship right');
+  await p.waitForFunction((x) => window.__game.scene.getScene('Mission').ship.x > x + 40, x0, { timeout: 8000 }).catch(() => fail('mouse steering did not move ship right'));
   await p.screenshot({ path: new URL('../../test-results/shot-wide.png', import.meta.url).pathname });
 });
 

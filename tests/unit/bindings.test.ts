@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keyVector, relativeTarget, steerToTarget, isDown, DEFAULT_BINDINGS } from '../../src/systems/bindings';
+import { keyVector, relativeTarget, steerToTarget, isDown, DEFAULT_BINDINGS, setBindings } from '../../src/systems/bindings';
 
 const keys = (...c: string[]) => new Set(c);
 
@@ -35,5 +35,15 @@ describe('pointer steering', () => {
   });
   it('relative touch drag keeps offset', () => {
     expect(relativeTarget({ x: 100, y: 500 }, { x: 10, y: 10 }, { x: 40, y: -20 })).toEqual({ x: 130, y: 470 });
+  });
+});
+
+describe('remapping', () => {
+  it('overrides a binding and can be reset', () => {
+    setBindings({ fire: ['KeyJ'] });
+    expect(isDown(keys('KeyJ'), 'fire')).toBe(true);
+    expect(isDown(keys('Space'), 'fire')).toBe(false);
+    setBindings({});
+    expect(isDown(keys('Space'), 'fire')).toBe(true);
   });
 });

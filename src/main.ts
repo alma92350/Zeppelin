@@ -1,10 +1,20 @@
 import Phaser from 'phaser';
+import './ui/styles.css';
+import { GAME_H, GAME_W } from './core/constants';
 import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
-import { MissionScene } from './scenes/MissionScene';
+import { MissionScene } from './game/MissionScene';
+import { initFlow } from './ui/flow';
+import { settings, onSettings } from './systems/settings';
+import { setBindings } from './systems/bindings';
+import { audio } from './systems/audio';
 
-export const GAME_W = 540;
-export const GAME_H = 960;
+const q = new URLSearchParams(location.search);
+if (q.get('lang') === 'en' || q.get('lang') === 'fr') settings.lang = q.get('lang') as 'en' | 'fr';
+document.documentElement.lang = settings.lang;
+
+const applyAudio = () => { setBindings(settings.bindings); audio.setVolumes({ master: settings.master, music: settings.music, sfx: settings.sfx, muted: settings.muted }); };
+applyAudio(); onSettings(applyAudio);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -17,6 +27,6 @@ const game = new Phaser.Game({
   disableContextMenu: true,
   scene: [BootScene, MenuScene, MissionScene],
 });
-
-// Handy for debugging and e2e tests.
+initFlow(game);
+document.addEventListener('visibilitychange', () => (document.hidden ? audio.suspend() : audio.resume()));
 (window as unknown as { __game: Phaser.Game }).__game = game;

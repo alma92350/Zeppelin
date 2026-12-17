@@ -1,39 +1,47 @@
+import { settings } from './systems/settings';
+import type { Bi } from './data/types';
+
 const dict = {
   fr: {
-    title: 'Zeppelin Skies',
-    start: 'Cliquez ou touchez pour décoller',
-    hintKeyboard: 'Z Q S D / flèches : voler · Espace : tirer · B : bombe · Échap : pause',
-    hintMouse: 'Souris : diriger · Clic gauche : tirer · Clic droit : bombe',
-    hintTouch: 'Glissez pour diriger · Boutons : tir / bombe',
-    fire: 'TIR',
-    bomb: 'BOMBE',
-    paused: 'PAUSE',
-    resume: 'Échap ou touchez pour reprendre',
-    autofire: 'Tir auto',
-    on: 'oui',
-    off: 'non',
+    title: 'Zeppelin Skies', start: 'Cliquez ou touchez pour décoller',
+    hintKeyboard: 'Z Q S D / flèches : voler · Espace : tirer · B : bombe · E : arme · R/F : altitude · X : spécial',
+    hintMouse: 'Souris : diriger · Clic gauche : tirer · Clic droit : bombe · Molette : arme',
+    hintTouch: 'Glissez pour diriger',
+    hintPad: 'Manette : stick = voler · A tirer · B bombe · X spécial',
+    fire: 'TIR', bomb: 'LÂCHER', alt: 'ALT', wpn: 'ARME', pay: 'CHARGE', spc: 'SPÉC.',
+    paused: 'PAUSE', resume: 'Reprendre', restart: 'Recommencer', quit: 'Quitter', autofire: 'Tir auto', on: 'oui', off: 'non',
+    friendlyFire: 'Tir ami !', civilian: 'Civil touché !', rare: 'Espèce protégée !', missed: 'Raté', full: 'Soute pleine',
+    objectivesDone: 'Objectifs accomplis !', checkpoint: 'Point de contrôle',
+    ammoL: 'Munit.', hull: 'Coque', fuelL: 'Carburant', gasL: 'Gaz', low: 'BAS', high: 'HAUT',
+    weapon_guns: 'Mitrailleuses', weapon_flak: 'Mitraille', weapon_missiles: 'Missiles',
+    pay_bomb: 'Bombes', pay_supply: 'Vivres', pay_water: 'Eau',
+    special_shield: 'Bouclier', special_boost: 'Surcharge', special_smoke: 'Fumée',
+    victory: 'Mission accomplie !', defeat: 'Mission échouée',
+    reason_destroyed: 'Votre dirigeable a été détruit.', reason_protect: 'Vous n\'avez pas protégé votre cible.', reason_incomplete: 'Objectifs non remplis.',
+    stars: 'Étoiles', levelUp: 'Niveau', bonus: 'Bonus', time: 'Temps', kills: 'Victoires', retry: 'Réessayer', retryCp: 'Reprendre au point de contrôle', menu: 'Menu', next: 'Suivant', continue: 'Continuer',
   },
   en: {
-    title: 'Zeppelin Skies',
-    start: 'Click or tap to take off',
-    hintKeyboard: 'W A S D / arrows: fly · Space: fire · B: bomb · Esc: pause',
-    hintMouse: 'Mouse: steer · Left click: fire · Right click: bomb',
-    hintTouch: 'Drag to steer · Buttons: fire / bomb',
-    fire: 'FIRE',
-    bomb: 'BOMB',
-    paused: 'PAUSED',
-    resume: 'Press Esc or tap to resume',
-    autofire: 'Auto-fire',
-    on: 'on',
-    off: 'off',
+    title: 'Zeppelin Skies', start: 'Click or tap to take off',
+    hintKeyboard: 'W A S D / arrows: fly · Space: fire · B: bomb · E: weapon · R/F: altitude · X: special',
+    hintMouse: 'Mouse: steer · Left click: fire · Right click: bomb · Wheel: weapon',
+    hintTouch: 'Drag to steer',
+    hintPad: 'Gamepad: stick = fly · A fire · B bomb · X special',
+    fire: 'FIRE', bomb: 'DROP', alt: 'ALT', wpn: 'WPN', pay: 'LOAD', spc: 'SPEC',
+    paused: 'PAUSED', resume: 'Resume', restart: 'Restart', quit: 'Quit', autofire: 'Auto-fire', on: 'on', off: 'off',
+    friendlyFire: 'Friendly fire!', civilian: 'Civilian hit!', rare: 'Protected species!', missed: 'Missed', full: 'Hold full',
+    objectivesDone: 'Objectives complete!', checkpoint: 'Checkpoint',
+    ammoL: 'Ammo', hull: 'Hull', fuelL: 'Fuel', gasL: 'Gas', low: 'LOW', high: 'HIGH',
+    weapon_guns: 'Machine guns', weapon_flak: 'Flak', weapon_missiles: 'Missiles',
+    pay_bomb: 'Bombs', pay_supply: 'Supplies', pay_water: 'Water',
+    special_shield: 'Shield', special_boost: 'Boost', special_smoke: 'Smoke',
+    victory: 'Mission accomplished!', defeat: 'Mission failed',
+    reason_destroyed: 'Your airship was destroyed.', reason_protect: 'You failed to protect your target.', reason_incomplete: 'Objectives not met.',
+    stars: 'Stars', levelUp: 'Level', bonus: 'Bonus', time: 'Time', kills: 'Kills', retry: 'Retry', retryCp: 'Resume at checkpoint', menu: 'Menu', next: 'Next', continue: 'Continue',
   },
 } as const;
 
 export type Key = keyof typeof dict.fr;
-const lang: 'fr' | 'en' = (() => {
-  const q = new URLSearchParams(location.search).get('lang');
-  if (q === 'en' || q === 'fr') return q;
-  return navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'fr'; // French by default
-})();
-
-export const t = (k: Key): string => dict[lang][k];
+export const lang = () => settings.lang;
+export const t = (k: Key | string): string => (dict[settings.lang] as Record<string, string>)[k] ?? (dict.fr as Record<string, string>)[k] ?? k;
+export const tt = (b: Bi | undefined): string => (b ? b[settings.lang] ?? b.fr : '');
+export function extendDict(fr: Record<string, string>, en: Record<string, string>) { Object.assign(dict.fr, fr); Object.assign(dict.en, en); }
