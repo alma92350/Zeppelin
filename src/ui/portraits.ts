@@ -1,0 +1,12 @@
+/** Tiny SVG portraits for dialogue/briefing (procedural, colourful). */
+const base = (bg: string, inner: string) => `<svg class="portrait" viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/>${inner}</svg>`;
+const face = (skin = '#f2c9a0') => `<ellipse cx="50" cy="55" rx="22" ry="26" fill="${skin}"/><circle cx="41" cy="52" r="3" fill="#222"/><circle cx="59" cy="52" r="3" fill="#222"/>`;
+export const PORTRAITS: Record<string, string> = {
+  captain: base('#9ad7ff', `<path d="M12 100 Q50 62 88 100Z" fill="#1f3b78"/>${face()}<path d="M36 64 Q50 74 64 64 Q50 68 36 64Z" fill="#6b4a2b"/><path d="M30 42 Q50 14 70 42 L70 36 Q50 8 30 36Z" fill="#1f3b78"/><rect x="28" y="38" width="44" height="7" rx="3" fill="#0f2250"/><circle cx="50" cy="30" r="5" fill="#ffd23f"/>`),
+  engineer: base('#ffd9a0', `<path d="M12 100 Q50 62 88 100Z" fill="#8a5a2b"/>${face('#e9b98f')}<circle cx="41" cy="46" r="9" fill="#9ad7ff" stroke="#333" stroke-width="3"/><circle cx="59" cy="46" r="9" fill="#9ad7ff" stroke="#333" stroke-width="3"/><path d="M28 40 Q50 22 72 40" stroke="#333" stroke-width="5" fill="none"/><path d="M40 68 Q50 74 60 68" stroke="#6b3a2a" stroke-width="3" fill="none"/>`),
+  mayor: base('#c9f0c0', `<path d="M12 100 Q50 62 88 100Z" fill="#2b4fb8"/><path d="M30 100 L50 80 L70 100Z" fill="#f4f4f4"/>${face('#f2c9a0')}<path d="M26 40 Q50 10 74 40Z" fill="#555"/><rect x="40" y="62" width="20" height="5" rx="2" fill="#8a5a2b"/><path d="M12 92 L88 74 L88 84 L12 102Z" fill="#d23a3a"/>`),
+  baroness: base('#e8b0d0', `<path d="M12 100 Q50 62 88 100Z" fill="#5a1f4a"/>${face('#f7d9bd')}<path d="M24 46 Q50 -6 76 46 Q66 30 50 28 Q34 30 24 46Z" fill="#c9a23a"/><path d="M30 34 Q50 6 70 34 L62 38 Q50 22 38 38Z" fill="#2b2b3a"/><path d="M42 68 Q50 74 58 68" stroke="#b01e3a" stroke-width="4" fill="none"/><circle cx="68" cy="64" r="3" fill="#222"/>`),
+  radio: base('#ffe9a8', `<rect x="22" y="30" width="56" height="44" rx="8" fill="#6b4a2b"/><circle cx="40" cy="52" r="12" fill="#c99a4b"/><circle cx="62" cy="46" r="4" fill="#ffd23f"/><rect x="56" y="56" width="14" height="6" fill="#333"/><path d="M76 30 L88 14" stroke="#333" stroke-width="3"/>`),
+  pilot: base('#bfe6fa', `<path d="M12 100 Q50 62 88 100Z" fill="#7a5513"/>${face('#e9b98f')}<path d="M28 50 Q50 14 72 50Z" fill="#6b4a2b"/><circle cx="40" cy="48" r="8" fill="#ffffff55" stroke="#333" stroke-width="3"/><circle cx="60" cy="48" r="8" fill="#ffffff55" stroke="#333" stroke-width="3"/>`),
+};
+export const portrait = (who: string) => PORTRAITS[who] ?? PORTRAITS.captain;

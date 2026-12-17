@@ -169,7 +169,9 @@ export class MissionScene extends Phaser.Scene {
 
   enemyFire(e: Ent) {
     const f = e.def.fire!; const p = this.ship;
-    const base = Math.atan2(p.y - e.y, p.x - e.x);
+    const liner = this.ents.find((q) => q.kind === 'liner' && !q.dead);
+    const tg = liner && Math.random() < 0.55 ? liner : p;
+    const base = Math.atan2(tg.y - e.y, tg.x - e.x);
     const dmg = f.dmg * this.assist * (this.difficulty >= 1 ? this.difficulty : this.difficulty * 1.2);
     const angles: number[] = [];
     if (f.mode === 'aimed') { const n = f.n ?? 1; for (let i = 0; i < n; i++) angles.push(base + (n > 1 ? (i - (n - 1) / 2) * (f.spread ?? 0.2) : 0)); }
@@ -234,7 +236,7 @@ export class MissionScene extends Phaser.Scene {
   }
 
   // ======================= damage =======================
-  damageEnt(e: Ent, dmg: number, by: 'bullet' | 'bomb' | 'missile' | 'water' | 'ram' | 'ally' = 'bullet') {
+  damageEnt(e: Ent, dmg: number, by: 'bullet' | 'bomb' | 'missile' | 'water' | 'ram' | 'ally' | 'enemy' = 'bullet') {
     if (e.dead || e.def.indestructible) return;
     e.hp -= dmg; e.flash = 0.1; this.mstate.hits++;
     if (e.def.faction === 'neutral' && e.def.civilian && by !== 'ally') { /* penalty applied on kill */ }
@@ -254,9 +256,8 @@ export class MissionScene extends Phaser.Scene {
       for (const [k, chance] of d.drops ?? []) if (Math.random() < chance) { this.spawnPickup(k, e.x + Phaser.Math.Between(-14, 14), e.y + Phaser.Math.Between(-10, 10)); }
       if (e.kind === 'fire') { ms.fires++; audio.sfx('splash'); this.popup('💧', e.x, e.y, '#fff', 26); }
     } else if (d.faction === 'friend') {
-      ms.friendlyHits++; this.popup(t('friendlyFire'), e.x, e.y, '#ff6a6a', 18);
       if (e.kind === 'liner') ms.protectLost = true;
-      if (by !== 'ram') this.addStars(-5, e.x, e.y);
+      if (by === 'bullet' || by === 'bomb' || by === 'missile') { ms.friendlyHits++; this.popup(t('friendlyFire'), e.x, e.y, '#ff6a6a', 18); this.addStars(-5, e.x, e.y); }
     } else {
       if (d.civilian) { ms.civilianHits++; this.popup(t('civilian'), e.x, e.y - 14, '#ff8a6a', 16); this.addStars(-3, e.x, e.y + 8, true); }
       else if (d.rare) { ms.rareHits++; this.popup(t('rare'), e.x, e.y - 14, '#ff8a6a', 16); }
@@ -425,6 +426,10 @@ export class MissionScene extends Phaser.Scene {
       if (!kill && b.kind === 'e') {
         for (const s of this.smokes) if (Math.hypot(s.x - b.x, s.y - b.y) < 120) { kill = true; break; }
         if (!kill && ship.hits(b.x, b.y, 6)) { ship.hurt(b.dmg); kill = true; }
+        if (!kill) for (const e of this.ents) {
+          if (e.dead || e.def.faction !== 'friend' || e.def.zone || e.def.indestructible || e.def.ground) continue;
+          if (Math.hypot(e.x - b.x, e.y - b.y) < e.def.r) { this.damageEnt(e, b.dmg * 0.6, 'enemy'); kill = true; break; }
+        }
       } else if (!kill) {
         for (const e of this.ents) {
           if (e.dead || e.def.decor || e.def.zone && e.def.zone !== 'fire') continue;
@@ -432,7 +437,7 @@ export class MissionScene extends Phaser.Scene {
           if (e.def.indestructible) continue;
           if (e.def.zone === 'fire') continue;
           if (e.layer !== 'both' && b.layer !== 'both' && e.layer !== b.layer) continue;
-          if (e.def.ai === 'ally' || (e.def.faction === 'friend' && !e.def.ground && false)) continue;
+          if (e.def.ai === 'ally') continue;
           if (Math.hypot(e.x - b.x, e.y - b.y) < e.def.r + 6) {
             this.damageEnt(e, b.dmg, b.kind === 'm' ? 'missile' : 'bullet');
             if (b.kind === 'm') this.explode(b.x, b.y, 1);
@@ -629,6 +634,7 @@ export class MissionScene extends Phaser.Scene {
   private checkEnd(dt: number) {
     const m = this.mission; const ms = this.mstate; void dt;
     if (this.ship.dead) return this.finish(false, 'destroyed');
+    if (m.endless) return;
     if (ms.protectLost) return this.finish(false, 'protect');
     const req = m.objectives.filter((o) => o.type !== 'protect');
     const allDone = req.every((o) => evalObjective(o, this).done) && (!m.objectives.some((o) => o.type === 'protect') || this.distance >= m.length);

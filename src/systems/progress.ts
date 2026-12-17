@@ -5,6 +5,7 @@ import { AIRSHIPS } from '../data/airships';
 export interface Applied { levelUp: boolean; level: number; unlockedShips: string[]; stars: number; xp: number; firstClear: boolean }
 
 /** Bank the results of a mission attempt into the save file. */
+/** `bankFraction` multiplies the 50% banked on failure (2 = bank everything, used by free flight). */
 export function applyResult(res: MissionResult, bankFraction = 1): Applied {
   const lvBefore = pilotLevel();
   const banked = res.success ? res.collectedStars + res.rewardStars : Math.round(res.collectedStars * 0.5 * bankFraction);

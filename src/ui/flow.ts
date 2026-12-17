@@ -48,13 +48,13 @@ function showPause() {
     const a = el.dataset.a;
     if (a === 'resume') sceneOf().setPaused(false);
     else if (a === 'restart') startMission(m.id, { deaths: 0 });
-    else { const sc = sceneOf(); applyResult({ missionId: m.id, success: false, reason: 'quit', collectedStars: sc.mstate.stars, rewardStars: 0, xp: Math.round(sc.xpGain * 0.5), medal: 0, bonusDone: [], bonusAll: [], hullPct: 0, time: 0, kills: sc.mstate.killsAny, rescued: sc.mstate.rescued, delivered: sc.mstate.delivered, unloaded: sc.mstate.unloaded, checkpoint: null, deaths: 0 }); gotoHub(); }
+    else { const sc = sceneOf(); applyResult({ missionId: m.id, success: false, reason: 'quit', collectedStars: sc.mstate.stars, rewardStars: 0, xp: Math.round(sc.xpGain * 0.5), medal: 0, bonusDone: [], bonusAll: [], hullPct: 0, time: 0, kills: sc.mstate.killsAny, rescued: sc.mstate.rescued, delivered: sc.mstate.delivered, unloaded: sc.mstate.unloaded, checkpoint: null, deaths: 0 }, m.endless ? 2 : 1); gotoHub(); }
   });
 }
 
 function showResults(res: MissionResult) {
   const m = missionById(res.missionId);
-  const first = applyResult(res);
+  const first = applyResult(res, m.endless ? 2 : 1);
   const medal = ['', '🥉', '🥈', '🥇'][res.medal];
   const bonus = m.bonus.map((b) => `<div>${res.bonusDone.includes(b.id) ? '✅' : '⬜'} ${esc(tt(b.label))}</div>`).join('');
   const nextShip = first.unlockedShips.map((id) => `<p>🎉 ${esc(tt(airshipById(id).name))} !</p>`).join('');

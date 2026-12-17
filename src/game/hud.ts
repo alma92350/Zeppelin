@@ -120,6 +120,11 @@ export class Hud {
       const wn = this.warns[wi++]; wn.setVisible(true).setPosition(Phaser.Math.Clamp(e.x, 20, GAME_W - 20), 26 + 70 * (1 - Math.abs(e.y) / range)).setAlpha(0.5 + 0.5 * Math.sin(this.t * 14));
     }
     for (; wi < this.warns.length; wi++) this.warns[wi].setVisible(false);
+    // friend health bars (liner / tanker)
+    for (const e of s.ents) if (!e.dead && (e.kind === 'liner' || e.kind === 'tanker')) {
+      const w = 90, x = e.x - w / 2, y = e.y - e.def.r - 14;
+      g.fillStyle(0x0b2a4a, 0.75).fillRoundedRect(x, y, w, 8, 3); g.fillStyle(e.hp / e.maxHp < 0.35 ? 0xff4a3a : 0x2b9eff, 1).fillRoundedRect(x + 1, y + 1, (w - 2) * Math.max(0, e.hp / e.maxHp), 6, 2);
+    }
     // low health vignette
     const low = hp < 0.25 && !s.ended;
     this.vignette.setAlpha(low ? (settings.flashLimiter || settings.reduceMotion ? 0.14 : 0.1 + 0.08 * Math.sin(this.t * 6)) : 0);

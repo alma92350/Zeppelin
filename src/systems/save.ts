@@ -8,7 +8,7 @@ export interface SaveData {
   livery: string; ownedLiveries: string[];
   emblem: string; ownedEmblems: string[];
   trail: string; ownedTrails: string[];
-  upgrades: Record<string, number>; // per airship id → slot map stored as `${ship}:${slot}`
+  upgrades: Record<string, number>; // slot → tier (shared by every hull)
   unlocks: string[];
   equipped: { weapon: string; special: string };
   missions: Record<string, MissionRecord>;
@@ -55,8 +55,7 @@ export const xpForLevel = (l: number) => Math.round(45 * Math.pow(l - 1, 1.9)); 
 export function levelFromXp(xp: number) { let l = 1; while (xp >= xpForLevel(l + 1) && l < 30) l++; return l; }
 export const pilotLevel = () => levelFromXp(save.xp);
 
-export const slotKey = (ship: string, slot: string) => `${ship}:${slot}`;
-export const tierOf = (slot: string, ship = save.airship) => save.upgrades[slotKey(ship, slot)] ?? 0;
+export const tierOf = (slot: string, _ship?: string) => save.upgrades[slot] ?? 0;
 export const tierCost = (base: number, tier: number) => Math.round((base * Math.pow(1.6, tier)) / 5) * 5; // cost to buy tier+1
 export const missionDone = (id: string) => !!save.missions[id]?.done;
 export const hasUnlock = (id: string) => save.unlocks.includes(id);

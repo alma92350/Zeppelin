@@ -35,7 +35,18 @@ async function run(name, ctxOpts, fn) {
 }
 const shipX = (p) => p.evaluate(() => window.__game.scene.getScene('Mission').ship.x);
 const shipY = (p) => p.evaluate(() => window.__game.scene.getScene('Mission').ship.y);
-const start = async (p) => { await p.keyboard.press('Enter'); await p.waitForFunction(() => window.__game.scene.isActive('Mission')); await p.waitForTimeout(300); };
+const start = async (p, m = 'fr_01') => { await p.evaluate((id) => window.__flow.startMission(id), m); await p.waitForFunction(() => window.__game.scene.isActive('Mission')); await p.waitForTimeout(300); };
+
+await run('ui', { viewport: { width: 540, height: 960 } }, async (p) => {
+  await p.screenshot({ path: new URL('../../test-results/shot-home.png', import.meta.url).pathname });
+  await p.locator('#ui button[data-a=play]').click();
+  await p.screenshot({ path: new URL('../../test-results/shot-campaign.png', import.meta.url).pathname });
+  await p.locator('#ui button[data-m=fr_01]').click();
+  await p.screenshot({ path: new URL('../../test-results/shot-briefing.png', import.meta.url).pathname });
+  await p.locator('#ui button[data-a=back]').click(); await p.locator('#ui button[data-a=back]').click();
+  await p.locator('#ui button[data-a=workshop]').click();
+  await p.screenshot({ path: new URL('../../test-results/shot-workshop.png', import.meta.url).pathname });
+});
 
 await run('keyboard', { viewport: { width: 540, height: 960 } }, async (p) => {
   await start(p);
@@ -55,8 +66,8 @@ await run('keyboard', { viewport: { width: 540, height: 960 } }, async (p) => {
 });
 
 await run('mouse', { viewport: { width: 1280, height: 800 } }, async (p) => {
-  await p.mouse.click(640, 400); // starts the game
-  await p.waitForFunction(() => window.__game.scene.isActive('Mission'));
+  await start(p);
+  await p.mouse.move(640, 400);
   const box = await p.evaluate(() => { const r = window.__game.canvas.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
   const x0 = await shipX(p);
   await p.mouse.move(box.x + box.w * 0.9, box.y + box.h * 0.5);
@@ -65,9 +76,12 @@ await run('mouse', { viewport: { width: 1280, height: 800 } }, async (p) => {
 });
 
 await run('touch', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, async (p) => {
-  await p.touchscreen.tap(195, 400);
+  // full UI path with touch: Home -> Play -> mission card -> briefing -> take off
+  await p.locator('#ui button[data-a=play]').tap();
+  await p.locator('#ui button[data-m=fr_01]').tap();
+  await p.locator('#ui button[data-a=go]').tap();
   await p.waitForFunction(() => window.__game.scene.isActive('Mission'));
-  await p.waitForTimeout(300);
+  await p.waitForTimeout(600);
   await p.screenshot({ path: new URL('../../test-results/shot-phone.png', import.meta.url).pathname });
 });
 
