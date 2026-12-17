@@ -62,7 +62,7 @@ function showResults(res: MissionResult) {
   const canCp = !res.success && res.checkpoint;
   const n = showScreen(h(`<div class="screen"><div class="panel">
     <h2>${res.success ? '🏆 ' + esc(t('victory')) : '💥 ' + esc(t('defeat'))}</h2>
-    <p class="muted">${esc(tt(m.title))}${res.success ? '' : ' — ' + esc(t('reason_' + res.reason))}</p>
+    <p class="muted">${esc(tt(m.title))}${res.success ? '' : ' — ' + esc(t('reason_' + res.reason))}</p>${res.success || !res.detail ? '' : `<p class="muted">💥 ${esc(res.detail)}</p>`}
     ${res.success ? `<div class="big medal">${medal}</div>` : ''}
     <p>⭐ <b class="stars">+${first.stars}</b> · XP +${first.xp}${first.levelUp ? ` · <span class="pill">${esc(t('levelUp'))} ${first.level}</span>` : ''}</p>
     ${nextShip}

@@ -115,7 +115,7 @@ export class Ship {
     // gas leak (only when damaged)
     this.leaking = this.hull < st.maxHull * 0.4;
     if (this.leaking) this.gas = Math.max(0, this.gas - 0.6 * (1 - st.leakResist) * dt);
-    if (this.gas <= 0) this.hurt(2 * dt, true);
+    if (this.gas <= 0) this.hurt(2 * dt, true, false, { type: 'gas' });
     // repairs
     if (st.repair > 0 && this.hull < st.maxHull) this.hull = Math.min(st.maxHull, this.hull + st.repair * dt);
 
@@ -199,12 +199,13 @@ export class Ship {
   }
 
   /** Returns true if damage applied. `ignore` = environmental DOT that skips invulnerability frames. */
-  hurt(dmg: number, ignoreInvuln = false, fire = false): boolean {
+  lastHit: { type: string; who?: { fr: string; en: string } } = { type: 'unknown' };
+  hurt(dmg: number, ignoreInvuln = false, fire = false, src?: { type: string; who?: { fr: string; en: string } }): boolean {
     if (this.dead) return false;
     if (this.shieldT > 0 || (this.stats.def.builtinShield && false)) return false;
     if (!ignoreInvuln && this.invuln > 0) return false;
     if (fire && this.stats.hydrogen) dmg *= 1.5;
-    this.hull -= dmg;
+    this.hull -= dmg; if (src) this.lastHit = src;
     this.scene.mstate.hullMin = Math.min(this.scene.mstate.hullMin, Math.max(0, this.hull / this.stats.maxHull));
     if (!ignoreInvuln) {
       this.invuln = 0.55; this.flash = 0.18; audio.sfx('hit'); this.scene.shake(0.006, 120);

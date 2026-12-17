@@ -47,3 +47,11 @@ export const lang = () => settings.lang;
 export const t = (k: Key | string): string => (dict[settings.lang] as Record<string, string>)[k] ?? (dict.fr as Record<string, string>)[k] ?? k;
 export const tt = (b: Bi | undefined): string => (b ? b[settings.lang] ?? b.fr : '');
 export function extendDict(fr: Record<string, string>, en: Record<string, string>) { Object.assign(dict.fr, fr); Object.assign(dict.en, en); }
+
+extendDict({
+  cause_bullet: 'Touché par les tirs de {who}.', cause_ram: 'Collision avec {who}.', cause_lightning: 'Foudroyé par un orage.', cause_wall: 'Écrasé contre la paroi du canyon.',
+  cause_gas: 'Plus de gaz : l\'enveloppe s\'est dégonflée.', cause_board: 'Abordage raté : l\'équipage ennemi a percé l\'enveloppe.', cause_unknown: 'Cause inconnue.', cause_unknownWho: 'un ennemi',
+}, {
+  cause_bullet: 'Hit by fire from {who}.', cause_ram: 'Collided with {who}.', cause_lightning: 'Struck by lightning in a storm.', cause_wall: 'Crushed against the canyon wall.',
+  cause_gas: 'Out of gas: the envelope deflated.', cause_board: 'Failed boarding: the enemy crew punctured the envelope.', cause_unknown: 'Unknown cause.', cause_unknownWho: 'an enemy',
+});

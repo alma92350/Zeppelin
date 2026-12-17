@@ -4,7 +4,7 @@ import { KINDS } from '../data/entities';
 import { regionById } from '../data/regions';
 import type { Mission, Objective, ScriptEvent } from '../data/types';
 import { audio } from '../systems/audio';
-import { tt } from '../i18n';
+import { t, tt } from '../i18n';
 import type { MissionScene } from './MissionScene';
 
 export interface ObjProgress { cur: number; target: number; done: boolean }
@@ -39,9 +39,15 @@ export function evalObjective(o: Objective, s: MissionScene): ObjProgress {
 }
 
 export interface MissionResult {
-  missionId: string; success: boolean; reason: string; collectedStars: number; rewardStars: number; xp: number; medal: 0 | 1 | 2 | 3;
+  missionId: string; success: boolean; reason: string; detail?: string; collectedStars: number; rewardStars: number; xp: number; medal: 0 | 1 | 2 | 3;
   bonusDone: string[]; bonusAll: string[]; hullPct: number; time: number; kills: number; rescued: number; delivered: number; unloaded: number;
   checkpoint: unknown; deaths: number;
+}
+
+function causeText(s: MissionScene): string {
+  const h = s.ship.lastHit; const who = h.who ? tt(h.who) : '';
+  if (s.ship.hull > 0) return '';
+  return t('cause_' + h.type).replace('{who}', who || t('cause_unknownWho'));
 }
 
 export function evaluateResult(s: MissionScene, success: boolean, reason: string): MissionResult {
@@ -56,7 +62,7 @@ export function evaluateResult(s: MissionScene, success: boolean, reason: string
   }
   const factor = [0, 1, 1.2, 1.5][medal];
   return {
-    missionId: m.id, success, reason, collectedStars: ms.stars, rewardStars: success ? Math.round(m.rewards.stars * factor) : 0,
+    missionId: m.id, success, reason, detail: success ? undefined : causeText(s), collectedStars: ms.stars, rewardStars: success ? Math.round(m.rewards.stars * factor) : 0,
     xp: success ? Math.round(m.rewards.xp * factor + s.xpGain) : Math.round(s.xpGain * 0.5),
     medal, bonusDone, bonusAll: m.bonus.map((b) => b.id), hullPct, time: ms.time, kills: ms.killsAny, rescued: ms.rescued, delivered: ms.delivered, unloaded: ms.unloaded,
     checkpoint: s.checkpoint ?? null, deaths: s.deaths,

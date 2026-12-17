@@ -24,7 +24,7 @@ export interface Ent {
   x: number; y: number; vx: number; vy: number; hp: number; maxHp: number; t: number; dead: boolean;
   data: Record<string, any>; fireT: number; flash: number; layer: Layer; frame: number; fa: number; scale: number;
 }
-interface Bullet { spr: Phaser.GameObjects.Image; x: number; y: number; vx: number; vy: number; dmg: number; life: number; layer: Layer; kind: 'p' | 'e' | 'm'; target?: Ent | null; pierce?: boolean }
+interface Bullet { spr: Phaser.GameObjects.Image; x: number; y: number; vx: number; vy: number; dmg: number; life: number; layer: Layer; kind: 'p' | 'e' | 'm'; src?: { fr: string; en: string }; target?: Ent | null; pierce?: boolean }
 interface Pickup { spr: Phaser.GameObjects.Image; kind: string; x: number; y: number; t: number; vy: number }
 interface Drop { spr: Phaser.GameObjects.Image; x: number; y: number; t: number; dur: number; type: 'bomb' | 'supply' | 'water' }
 interface Checkpoint { dist: number; snap: { hull: number; fuel: number; gas: number; ammo: Ship['ammo']; supplies: number; water: number; cargo: number }; ms: MState }
@@ -172,9 +172,9 @@ export class MissionScene extends Phaser.Scene {
     const target = this.nearestFoe(x, y - 100, 700, this.ship.layer, true);
     this.bullets.push({ spr, x, y, vx: (Math.random() - 0.5) * 120, vy: -300, dmg: 6, life: 3, layer: this.ship.layer, kind: 'm', target });
   }
-  addEBullet(x: number, y: number, vx: number, vy: number, dmg: number) {
+  addEBullet(x: number, y: number, vx: number, vy: number, dmg: number, src?: { fr: string; en: string }) {
     const spr = this.add.image(x, y, 'ebullet').setDepth(9);
-    this.bullets.push({ spr, x, y, vx, vy, dmg, life: 5, layer: 'both', kind: 'e' });
+    this.bullets.push({ spr, x, y, vx, vy, dmg, life: 5, layer: 'both', kind: 'e', src });
   }
 
   enemyFire(e: Ent) {
@@ -188,7 +188,7 @@ export class MissionScene extends Phaser.Scene {
     else if (f.mode === 'straight') angles.push(Math.PI / 2);
     else if (f.mode === 'spread') { const n = f.n ?? 3; for (let i = 0; i < n; i++) angles.push(base + (i - (n - 1) / 2) * (f.spread ?? 0.3)); }
     else for (let i = 0; i < (f.n ?? 8); i++) angles.push((i / (f.n ?? 8)) * Math.PI * 2);
-    for (const a of angles) this.addEBullet(e.x, e.y + (e.def.ground ? 0 : 10), Math.cos(a) * f.speed, Math.sin(a) * f.speed, dmg);
+    for (const a of angles) this.addEBullet(e.x, e.y + (e.def.ground ? 0 : 10), Math.cos(a) * f.speed, Math.sin(a) * f.speed, dmg, e.def.name);
     audio.sfx('tick');
   }
 
@@ -423,8 +423,8 @@ export class MissionScene extends Phaser.Scene {
       if (!ship.hits(e.x, e.y, e.def.r * 0.8)) continue;
       const ram = e.def.ram ?? (e.def.faction === 'foe' ? 14 : 8);
       if (e.def.indestructible) {
-        if (ship.hurt(ram)) { const a = Math.atan2(ship.y - e.y, ship.x - e.x); ship.vx += Math.cos(a) * 260; ship.vy += Math.sin(a) * 260; }
-      } else if (ship.hurt(ram)) { this.damageEnt(e, e.def.faction === 'foe' ? 3 : 99, 'ram'); }
+        if (ship.hurt(ram, false, false, { type: 'ram', who: e.def.name })) { const a = Math.atan2(ship.y - e.y, ship.x - e.x); ship.vx += Math.cos(a) * 260; ship.vy += Math.sin(a) * 260; }
+      } else if (ship.hurt(ram, false, false, { type: 'ram', who: e.def.name })) { this.damageEnt(e, e.def.faction === 'foe' ? 3 : 99, 'ram'); }
     }
   }
 
@@ -444,7 +444,7 @@ export class MissionScene extends Phaser.Scene {
       if (b.life <= 0 || b.y < -40 || b.y > GAME_H + 40 || b.x < -40 || b.x > GAME_W + 40) kill = true;
       if (!kill && b.kind === 'e') {
         for (const s of this.smokes) if (Math.hypot(s.x - b.x, s.y - b.y) < 120) { kill = true; break; }
-        if (!kill && ship.hits(b.x, b.y, 6)) { ship.hurt(b.dmg); kill = true; }
+        if (!kill && ship.hits(b.x, b.y, 6)) { ship.hurt(b.dmg, false, false, { type: 'bullet', who: b.src }); kill = true; }
         if (!kill) for (const e of this.ents) {
           if (e.dead || e.def.faction !== 'friend' || e.def.zone || e.def.indestructible || e.def.ground) continue;
           if (Math.hypot(e.x - b.x, e.y - b.y) < e.def.r) { this.damageEnt(e, b.dmg * 0.6, 'enemy'); kill = true; break; }
@@ -530,7 +530,7 @@ export class MissionScene extends Phaser.Scene {
         case 'lake': if (ship.maxWater > 0 && dist < e.def.r + 20 && ship.water < ship.maxWater) { e.data.wt = (e.data.wt ?? 0) + dt; if (e.data.wt > 0.4) { e.data.wt = 0; ship.water++; audio.sfx('splash'); this.popup('💧', ship.x, ship.y - 40, '#9ad7ff'); } } break;
         case 'storm': if (dist < e.def.r * 0.85 && ship.layer === 'high') {
           inStormFlag = true; e.data.lt = (e.data.lt ?? 1.2) - dt;
-          if (e.data.lt <= 0) { e.data.lt = 1.6 + Math.random(); this.lightning(); if (ship.hurt(9)) this.popup('⚡', ship.x, ship.y - 50, '#ffe97a', 30); }
+          if (e.data.lt <= 0) { e.data.lt = 1.6 + Math.random(); this.lightning(); if (ship.hurt(9, false, false, { type: 'lightning' })) this.popup('⚡', ship.x, ship.y - 50, '#ffe97a', 30); }
         } break;
       }
     }
@@ -585,8 +585,8 @@ export class MissionScene extends Phaser.Scene {
     const sh = this.ship;
     for (const c of sh.circles()) {
       const w = this.wallAt(this.distance + (GAME_H - c.y));
-      if (c.x - c.r < w.l) { sh.x += (w.l - (c.x - c.r)) + 2; sh.vx = Math.abs(sh.vx) * 0.6 + 80; sh.hurt(10); }
-      if (c.x + c.r > GAME_W - w.r) { sh.x -= (c.x + c.r - (GAME_W - w.r)) + 2; sh.vx = -Math.abs(sh.vx) * 0.6 - 80; sh.hurt(10); }
+      if (c.x - c.r < w.l) { sh.x += (w.l - (c.x - c.r)) + 2; sh.vx = Math.abs(sh.vx) * 0.6 + 80; sh.hurt(10, false, false, { type: 'wall' }); }
+      if (c.x + c.r > GAME_W - w.r) { sh.x -= (c.x + c.r - (GAME_W - w.r)) + 2; sh.vx = -Math.abs(sh.vx) * 0.6 - 80; sh.hurt(10, false, false, { type: 'wall' }); }
     }
     void dt;
   }
@@ -611,7 +611,7 @@ export class MissionScene extends Phaser.Scene {
       r.setVisible(storm && this.quality > 0.5);
       if (storm) { r.y += 900 * dt; r.x -= 120 * dt; if (r.y > GAME_H) { r.y = -Math.random() * 100; r.x = Math.random() * (GAME_W + 100); } }
     });
-    if (storm) { this.tintRect.setFillStyle(0x1a2238, 1).setAlpha(0.3 * w.intensity); this.lightningT -= dt; if (this.lightningT <= 0) { this.lightningT = 5 + Math.random() * 6; this.lightning(); if (sh.layer === 'high' && Math.random() < 0.25) sh.hurt(8); } }
+    if (storm) { this.tintRect.setFillStyle(0x1a2238, 1).setAlpha(0.3 * w.intensity); this.lightningT -= dt; if (this.lightningT <= 0) { this.lightningT = 5 + Math.random() * 6; this.lightning(); if (sh.layer === 'high' && Math.random() < 0.25) sh.hurt(8, false, false, { type: 'lightning' }); } }
     else this.tintRect.setFillStyle(this.region.tint ?? 0xffffff, 1).setAlpha(this.region.tintAlpha ?? 0);
     if (this.mission.night) this.tintRect.setFillStyle(0x0a1030, 1).setAlpha(sh.stats.searchlight ? 0.45 : 0.62);
   }
@@ -665,7 +665,7 @@ export class MissionScene extends Phaser.Scene {
     if (r.success) {
       if (e.kind === 'stranded') { this.mstate.rescued++; this.addStars(12, e.x, e.y); audio.sfx('rescue'); this.popup('+2 🧍', e.x, e.y, '#7dffb0', 24); e.dead = true; this.removeEnt(e); }
       else { this.mstate.boarded++; this.addStars(40, e.x, e.y); this.spawnPickup('star25', e.x - 20, e.y); this.spawnPickup('repair', e.x + 20, e.y); this.spawnPickup('fuelcan', e.x, e.y + 20); e.data.disabled = true; this.killEnt(e, 'board'); }
-    } else { this.ship.hurt(14, true); e.data.boardCd = 6; e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.2); this.popup(t('bFail'), this.ship.x, this.ship.y - 60, '#ff9a8a', 22); }
+    } else { this.ship.hurt(14, true, false, { type: 'board' }); e.data.boardCd = 6; e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.2); this.popup(t('bFail'), this.ship.x, this.ship.y - 60, '#ff9a8a', 22); }
   }
 
   // ---------- audio ----------

@@ -48,6 +48,16 @@ const { page, start, scene, check, done } = await boot();
   await p.ctx.close();
 }
 
+// ---- defeat explains why ----
+{
+  const p = await page({ viewport: { width: 540, height: 960 } }, '?lang=en');
+  await start(p, 'fr_01');
+  await scene(p, (s) => { s.grace = 0; s.ship.invuln = 0; s.ship.hull = 3; s.addEBullet(s.ship.x, s.ship.y, 0, 0, 50, { fr: 'Biplan', en: 'Biplane' }); });
+  await p.waitForFunction(() => /destroyed/i.test(document.body.innerText), null, { timeout: 30000 });
+  check(await p.evaluate(() => /Hit by fire from Biplane/.test(document.body.innerText)), 'defeat screen names the cause of the burst');
+  await p.ctx.close();
+}
+
 // ---- refuel + supply drop ----
 {
   const p = await page();

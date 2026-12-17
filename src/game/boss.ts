@@ -23,7 +23,7 @@ export function spawnBoss(this: MissionScene, id: string) {
 }
 
 function bullet(s: MissionScene, x: number, y: number, a: number, sp: number, dmg: number) {
-  s.addEBullet(x, y, Math.cos(a) * sp, Math.sin(a) * sp, dmg * s.assist * (s.difficulty >= 1 ? s.difficulty : s.difficulty * 1.2));
+  s.addEBullet(x, y, Math.cos(a) * sp, Math.sin(a) * sp, dmg * s.assist * (s.difficulty >= 1 ? s.difficulty : s.difficulty * 1.2), s.ents.find((q) => q.data.isBoss)?.def.name);
 }
 
 export function bossAI(e: Ent, dt: number, s: MissionScene) {
