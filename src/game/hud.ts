@@ -61,7 +61,8 @@ export class Hud {
     };
     add(GAME_W - 78, GAME_H - 150, t('fire'), 'fire', 1.2);
     add(GAME_W - 190, GAME_H - 98, t('bomb'), 'bomb', 0.85);
-    add(GAME_W - 58, GAME_H - 270, t('alt'), 'altUp', 0.6);
+    add(GAME_W - 58, GAME_H - 300, '▲', 'altUp', 0.6);
+    add(GAME_W - 58, GAME_H - 235, '▼', 'altDown', 0.6);
     add(GAME_W - 150, GAME_H - 215, t('spc'), 'special', 0.6);
     add(58, GAME_H - 190, t('wpn'), 'weaponNext', 0.6);
     add(58, GAME_H - 110, t('pay'), 'payload', 0.6);
@@ -100,7 +101,7 @@ export class Hud {
     // stars + multiplier
     const mult = s.multiplier();
     this.txt.stars.setText(`⭐ ${s.mstate.stars}${mult > 1 ? `  ×${mult.toFixed(2).replace(/0$/, '')}` : ''}`);
-    this.txt.alt.setText(`${t('alt')}: ${sh.layer === 'high' ? '▲ ' + t('high') : '▼ ' + t('low')}`);
+    this.txt.alt.setText(`${t('alt')}: ${sh.layer === 'high' ? '▲ ' + t('high') : sh.layer === 'mid' ? '◆ ' + t('mid') : '▼ ' + t('low')}`);
     this.txt.wpn.setText(`🔫 ${t('weapon_' + w)}${stackAmmo(sh, w)}`);
     this.txt.pay.setText(`${sh.payload === 'bomb' ? '💣' : sh.payload === 'supply' ? '📦' : '💧'} ${t('pay_' + sh.payload)} ${sh.payload === 'bomb' ? sh.ammo.bombs : sh.payload === 'supply' ? sh.supplies : sh.water}${sh.cargo ? `   🧍${sh.cargo}/${sh.stats.cargo}` : ''}`);
     const sp = sh.stats.special;
@@ -144,12 +145,10 @@ export class Hud {
       if (b.act === 'weaponNext' && sh.stats.weapons.length < 2) vis = false;
       if (b.act === 'special' && !sh.stats.special) vis = false;
       if (b.act === 'board' && !s.boardTarget) vis = false;
-      if (b.act === 'altUp') { b.label.setText(sh.altTarget === 1 ? '▼' : '▲'); }
+      if (b.act === 'altUp' && sh.altTarget === 2) vis = false;
+      if (b.act === 'altDown' && sh.altTarget === 0) vis = false;
       b.c.setVisible(vis);
     });
-    // alt button: toggles
-    const altBtn = this.buttons.find((b) => b.act === 'altUp');
-    if (altBtn) { if (s.inp.virtual.has('altUp') && sh.altTarget === 1) { s.inp.virtual.delete('altUp'); s.inp.virtual.add('altDown'); } else if (!s.inp.virtual.has('altUp')) s.inp.virtual.delete('altDown'); }
     if (this.t < 7) {
       this.hint.setVisible(true).setAlpha(this.t > 5.5 ? (7 - this.t) / 1.5 : 1);
       this.hint.setText(inp.device === 'touch' ? t('hintTouch') : inp.device === 'mouse' ? t('hintMouse') : inp.device === 'gamepad' ? t('hintPad') : t('hintKeyboard'));

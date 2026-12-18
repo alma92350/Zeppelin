@@ -3,7 +3,8 @@ import { FRANCE } from './missions_france';
 import { ALPS, ATLANTIC, ANDES, CANYON } from './missions_regions';
 import { GERMANY, POLAND, RUSSIA, SIBERIA, VLADIVOSTOK } from './missions_eurasia';
 
-export const MISSIONS: Mission[] = [...FRANCE, ...ALPS, ...ATLANTIC, ...ANDES, ...CANYON, ...GERMANY, ...POLAND, ...RUSSIA, ...SIBERIA, ...VLADIVOSTOK];
+import { withTimeOfDay } from './timeofday';
+export const MISSIONS: Mission[] = [...FRANCE, ...ALPS, ...ATLANTIC, ...ANDES, ...CANYON, ...GERMANY, ...POLAND, ...RUSSIA, ...SIBERIA, ...VLADIVOSTOK].map(withTimeOfDay);
 export const missionById = (id: string): Mission => MISSIONS.find((m) => m.id === id) ?? (id.endsWith('_free') ? freeFlight(id.replace('_free', '')) : MISSIONS[0]);
 export const missionsOfRegion = (r: string) => MISSIONS.filter((m) => m.region === r).sort((a, b) => a.order - b.order);
 

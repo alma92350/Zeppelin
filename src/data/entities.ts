@@ -1,5 +1,6 @@
 export type Faction = 'foe' | 'friend' | 'neutral';
-export type Layer = 'low' | 'high' | 'both';
+/** Altitude band an entity occupies. low = ground-hugging, mid = cruising lane, high = above the clouds. */
+export type Layer = 'low' | 'mid' | 'high' | 'both';
 export interface FireDef { rate: number; mode: 'aimed' | 'straight' | 'spread' | 'ring'; dmg: number; speed: number; n?: number; spread?: number; range?: number; delay?: number }
 export interface KindDef {
   tex: string | string[]; fps?: number;
@@ -35,12 +36,12 @@ export const KINDS: Record<string, KindDef> = {
   radar: { tex: 'radar', hp: 6, r: 24, faction: 'foe', layer: 'both', ground: true, ai: 'static', speed: 0, stars: 8, xp: 10, drops: D([['star5', 0.5]]), name: { fr: 'Radar', en: 'Radar' } },
   train: { tex: 'train', hp: 20, r: 40, faction: 'foe', layer: 'both', ground: true, ai: 'convoy', speed: 60, fire: { rate: 1.5, mode: 'aimed', dmg: 8, speed: 230, range: 560 }, stars: 25, xp: 25, big: true, drops: D([['star25', 0.6]]), name: { fr: 'Train blindé', en: 'Armoured train' } },
   // ---- neutral ----
-  balloon: { tex: ['balloon0'], hp: 1, r: 26, faction: 'neutral', layer: 'low', ai: 'drift', speed: 28, stars: 0, xp: 0, civilian: true, drops: D([['star1', 0.3]]), name: { fr: 'Montgolfière', en: 'Hot-air balloon' } },
+  balloon: { tex: ['balloon0'], hp: 1, r: 26, faction: 'neutral', layer: 'mid', ai: 'drift', speed: 28, stars: 0, xp: 0, civilian: true, drops: D([['star1', 0.3]]), name: { fr: 'Montgolfière', en: 'Hot-air balloon' } },
   wballoon: { tex: 'wballoon', hp: 1, r: 16, faction: 'neutral', layer: 'high', ai: 'drift', speed: 22, stars: 1, xp: 1, drops: D([['star1', 1]]), name: { fr: 'Ballon-sonde', en: 'Weather balloon' } },
-  stranded: { tex: 'stranded', hp: 3, r: 30, faction: 'neutral', layer: 'low', ai: 'drift', speed: 20, stars: 0, xp: 0, civilian: true, name: { fr: 'Aéronautes en détresse', en: 'Stranded aeronauts' } },
-  goose: { tex: ['goose0', 'goose1'], fps: 6, hp: 1, r: 18, faction: 'neutral', layer: 'low', ai: 'flock', speed: 90, stars: 0, xp: 0, ram: 6, drops: D([['star1', 0.25]]), name: { fr: 'Oie', en: 'Goose' } },
+  stranded: { tex: 'stranded', hp: 3, r: 30, faction: 'neutral', layer: 'both', ai: 'drift', speed: 20, stars: 0, xp: 0, civilian: true, name: { fr: 'Aéronautes en détresse', en: 'Stranded aeronauts' } },
+  goose: { tex: ['goose0', 'goose1'], fps: 6, hp: 1, r: 18, faction: 'neutral', layer: 'mid', ai: 'flock', speed: 90, stars: 0, xp: 0, ram: 6, drops: D([['star1', 0.25]]), name: { fr: 'Oie', en: 'Goose' } },
   gull: { tex: ['gull0', 'gull1'], fps: 7, hp: 1, r: 18, faction: 'neutral', layer: 'low', ai: 'flock', speed: 100, stars: 0, xp: 0, ram: 6, drops: D([['star1', 0.25]]), name: { fr: 'Mouette', en: 'Gull' } },
-  eagle: { tex: ['eagle0', 'eagle1'], fps: 5, hp: 2, r: 26, faction: 'neutral', layer: 'low', ai: 'flock', speed: 130, stars: 0, xp: 0, rare: true, ram: 10, name: { fr: 'Aigle royal', en: 'Golden eagle' } },
+  eagle: { tex: ['eagle0', 'eagle1'], fps: 5, hp: 2, r: 26, faction: 'neutral', layer: 'mid', ai: 'flock', speed: 130, stars: 0, xp: 0, rare: true, ram: 10, name: { fr: 'Aigle royal', en: 'Golden eagle' } },
   condor: { tex: ['condor0', 'condor1'], fps: 3, hp: 3, r: 32, faction: 'neutral', layer: 'high', ai: 'flock', speed: 110, stars: 0, xp: 0, rare: true, ram: 12, name: { fr: 'Condor des Andes', en: 'Andean condor' } },
   whale: { tex: 'whale', hp: 99, r: 40, faction: 'neutral', layer: 'low', ground: true, ai: 'static', speed: 0, stars: 0, xp: 0, indestructible: true, decor: true, name: { fr: 'Baleine d\'or', en: 'Golden whale' } },
   // ---- friends ----

@@ -10,6 +10,8 @@ import { audio } from '../systems/audio';
 import { InputManager, type InputState } from '../systems/input';
 import { computeStats } from '../systems/stats';
 import { settings } from '../systems/settings';
+import { Lighting } from './lighting';
+import type { Tod } from '../data/types';
 import { Ship } from './Ship';
 import { AI } from './ai';
 import { spawnBoss } from './boss';
@@ -43,6 +45,7 @@ export class MissionScene extends Phaser.Scene {
   private walls!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Rectangle; private flashRect!: Phaser.GameObjects.Rectangle; private tintRect!: Phaser.GameObjects.Rectangle;
   private rain: Phaser.GameObjects.Rectangle[] = [];
+  lighting!: Lighting;
   private craters: { spr: Phaser.GameObjects.Image; y: number; age: number }[] = [];
 
   distance = 0; scroll = SCROLL_BASE; windX = 0; private windTarget = 0;
@@ -89,6 +92,7 @@ export class MissionScene extends Phaser.Scene {
     this.tintRect = this.add.rectangle(0, 0, GAME_W, GAME_H, r.tint ?? 0xffffff, r.tintAlpha ?? 0).setOrigin(0).setDepth(18);
     this.overlay = this.add.rectangle(0, 0, GAME_W, GAME_H, 0xdfe8ee, 0).setOrigin(0).setDepth(19);
     this.flashRect = this.add.rectangle(0, 0, GAME_W, GAME_H, 0xffffff, 0).setOrigin(0).setDepth(40);
+    this.lighting = new Lighting(this); this.lighting.set(this.todAt(this.startCheckpoint?.dist ?? 0), true);
     for (let i = 0; i < 50; i++) this.rain.push(this.add.rectangle(0, 0, 2, 22, 0xcfe6ff, 0.5).setDepth(17).setVisible(false));
 
     const stats = computeStats();
@@ -139,6 +143,16 @@ export class MissionScene extends Phaser.Scene {
     if (p) { audio.loopLevel('engine', 0); } 
   }
 
+  /** Time of day in force at a given distance: mission start value, then any scripted 'tod' events passed. */
+  private todAt(dist: number): Tod {
+    let tod: Tod = this.mission.tod ?? (this.mission.night ? 'night' : 'day');
+    for (const ev of this.mission.script) if (ev.do === 'tod' && ev.at <= dist && ev.type) tod = ev.type as Tod;
+    return tod;
+  }
+  setTod(t: Tod) { this.lighting.set(t); }
+  get sun() { return this.lighting.sun; }
+  get groundScroll() { return this.bg.tilePositionY; }
+
   spawnBoss(id: string) { spawnBoss.call(this, id); }
 
   // ======================= spawning =======================
@@ -152,7 +166,7 @@ export class MissionScene extends Phaser.Scene {
     const yy = y ?? (def.ground ? -(spr.displayHeight / 2) - 20 : -(spr.displayHeight / 2) - 30);
     spr.y = yy;
     const high = def.layer === 'high';
-    spr.setDepth(def.ground ? 2 : high ? 12 : 6 + (def.big ? 0.2 : 0));
+    spr.setDepth(def.ground ? 2 : high ? 12 : def.layer === 'mid' ? 6.5 + (def.big ? 0.2 : 0) : 6 + (def.big ? 0.2 : 0));
     if (def.zone === 'fog' || def.zone === 'dust') spr.setDepth(16).setAlpha(0.8);
     let shadow: Phaser.GameObjects.Image | undefined;
     if (!def.ground && !def.noShadow && this.quality > 0.5) {
@@ -225,7 +239,7 @@ export class MissionScene extends Phaser.Scene {
   // ======================= effects =======================
   explode(x: number, y: number, size = 1) {
     const n = Math.round(14 * size * this.quality) + 3;
-    this.fx.emitParticleAt(x, y, n);
+    this.fx.emitParticleAt(x, y, n); this.lighting?.flash(x, y, size);
     const ring = this.add.circle(x, y, 10 * size, 0xffa63a, 0.8).setDepth(14);
     this.tweens.add({ targets: ring, scale: 4 * size, alpha: 0, duration: 380, ease: 'Cubic.out', onComplete: () => ring.destroy() });
     audio.sfx(size > 1.6 ? 'bigExplode' : 'explode');
@@ -403,6 +417,7 @@ export class MissionScene extends Phaser.Scene {
     this.updateCorridor(dt);
     this.updateWeather(dt);
     this.updateClouds(dt, time);
+    this.lighting.update(dt);
     this.updateSmokes(dt);
     this.shipCollisions(dt);
     this.updateBoarding(inp);
@@ -423,13 +438,15 @@ export class MissionScene extends Phaser.Scene {
       if (!e.def.ground && (e.vx || e.vy) && ['swoop', 'strafe', 'chase', 'flock', 'ally'].includes(e.def.ai)) {
         const target = Math.atan2(e.vy, e.vx) + Math.PI / 2; e.fa = Phaser.Math.Angle.RotateTo(e.fa, target, 4 * dt); e.spr.setRotation(e.fa);
       } else if (e.def.ai === 'convoy') e.spr.setRotation(0);
-      if (e.shadow) { const lh = e.layer === 'high' ? 1.6 : 1; e.shadow.setPosition(e.x + 14 * lh, e.y + 20 * lh).setRotation(e.spr.rotation); e.shadow.setTexture(e.spr.texture.key); }
+      if (e.shadow) { const lh = e.layer === 'high' ? 2.2 : e.layer === 'mid' ? 1.5 : 1; e.shadow.setPosition(e.x + this.sun.dx * 1.2 * lh, e.y + this.sun.dy * 1.1 * lh).setRotation(e.spr.rotation).setAlpha(0.22 * this.sun.k); e.shadow.setTexture(e.spr.texture.key); }
       // animation frames
       if (Array.isArray(e.def.tex) && e.def.tex.length > 1 && e.def.fps) { const f = Math.floor(e.t * e.def.fps) % e.def.tex.length; if (f !== e.frame) { e.frame = f; e.spr.setTexture(e.def.tex[f]); } }
       if (e.flash > 0) { e.flash -= dt; e.spr.setTint(0xffffff); } else e.spr.clearTint();
       if (e.data.fed) e.spr.setTint(0xb8ffcf);
       // alpha for far/high layers
-      if (e.layer === 'high' && ship.layer === 'low') e.spr.setAlpha(e.def.zone === 'storm' ? 0.95 : 1);
+      // things flying in another altitude band than the player look slightly faded (depth cue)
+      if (!e.def.zone && !e.def.ground && e.layer !== 'both') { const li = e.layer === 'low' ? 0 : e.layer === 'mid' ? 1 : 2; e.spr.setAlpha(1 - 0.22 * Math.min(1, Math.abs(li - ship.alt))); }
+      else if (e.layer === 'high' && ship.layer !== 'high') e.spr.setAlpha(e.def.zone === 'storm' ? 0.95 : 1);
       // firing
       if (e.def.fire && e.def.faction === 'foe' && e.fireT !== 99) {
         const onScreen = e.y > 10 && e.y < GAME_H - 80 && e.x > -20 && e.x < GAME_W + 20;
@@ -546,7 +563,7 @@ export class MissionScene extends Phaser.Scene {
       if (e.dead || !e.def.zone) continue;
       const z = e.def.zone; const dist = Math.hypot(e.x - ship.x, e.y - ship.y);
       switch (z) {
-        case 'person': if (dist < 46 && ship.layer === 'low') {
+        case 'person': if (dist < 46 && ship.alt < 1.5) {
           if (ship.cargo < ship.stats.cargo) { ship.cargo++; ms.rescued++; this.addStars(2, e.x, e.y); audio.sfx('rescue'); this.popup('+1 🧍', e.x, e.y - 10, '#7dffb0'); e.dead = true; this.removeEnt(e); }
           else if (!e.data.fullMsg) { e.data.fullMsg = 1; this.popup(t('full'), e.x, e.y - 20, '#ffb3b3'); }
         } break;
@@ -651,20 +668,24 @@ export class MissionScene extends Phaser.Scene {
     });
     if (storm) { this.tintRect.setFillStyle(0x1a2238, 1).setAlpha(0.3 * w.intensity); this.lightningT -= dt; if (this.lightningT <= 0) { this.lightningT = 5 + Math.random() * 6; this.lightning(); if (sh.layer === 'high' && Math.random() < 0.25) sh.hurt(8, false, false, { type: 'lightning' }); } }
     else this.tintRect.setFillStyle(this.region.tint ?? 0xffffff, 1).setAlpha(this.region.tintAlpha ?? 0);
-    if (this.mission.night) this.tintRect.setFillStyle(0x0a1030, 1).setAlpha(sh.stats.searchlight ? 0.45 : 0.62);
   }
   private spawnCloud(initial = false) {
     const n = initial ? Math.round(5 * this.quality) + 1 : 1;
     for (let i = 0; i < n; i++) {
+      const hi = Math.random() < 0.5; // two cloud decks: low clouds sit under the aircraft, high clouds above the player
       const c = this.add.image(Phaser.Math.Between(-60, GAME_W + 60), initial ? Phaser.Math.Between(0, GAME_H) : -120, Phaser.Math.Between(0, 1) ? 'cloud' : 'cloudS')
-        .setDepth(this.mission.night ? 11 : 14).setAlpha(0.7).setScale(Phaser.Math.FloatBetween(0.8, 1.6));
-      c.setData('speed', Phaser.Math.Between(140, 240)); this.clouds.push(c);
+        .setDepth(hi ? 14 : 5.5).setAlpha(hi ? 0.55 : 0.75).setScale(hi ? Phaser.Math.FloatBetween(1.2, 2) : Phaser.Math.FloatBetween(0.8, 1.4));
+      c.setData('speed', hi ? Phaser.Math.Between(210, 290) : Phaser.Math.Between(100, 160)); c.setData('hi', hi); this.clouds.push(c);
     }
   }
   private updateClouds(dt: number, time: number) {
     for (let i = this.clouds.length - 1; i >= 0; i--) {
       const c = this.clouds[i]; c.y += (c.getData('speed') as number) * (this.scroll / SCROLL_BASE) * dt; c.x += this.windX * 0.3 * dt;
-      const near = Math.hypot(c.x - this.ship.x, c.y - this.ship.y) < 130; c.setAlpha(near ? 0.28 : 0.7);
+      const near = Math.hypot(c.x - this.ship.x, c.y - this.ship.y) < 140; const hi = c.getData('hi') as boolean;
+      let ta: number;
+      if (hi) { const above = this.ship.alt < 1.4; c.setDepth(above ? 14 : 5.8); ta = above ? (near ? 0.16 : 0.55) : 0.85; } // above the clouds you look down on them
+      else ta = near && this.ship.alt < 0.6 ? 0.35 : 0.75;
+      c.setAlpha(c.alpha + (ta - c.alpha) * Math.min(1, dt * 4));
       if (c.y > GAME_H + 140) { c.destroy(); this.clouds.splice(i, 1); }
     }
     if (time > this.nextCloud && this.clouds.length < 8 * this.quality + 2) { this.spawnCloud(); this.nextCloud = time + Phaser.Math.Between(1200, 2800); }

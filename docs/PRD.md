@@ -89,7 +89,7 @@ Standard Gamepad API mapping — nice-to-have for desktop.
 ### 4.1 Camera & movement
 - Top-down view, ship points **up**, world scrolls **down**. Scroll speed = ship throttle × region wind.
 - The ship moves freely within the viewport with **inertia** (heavier hull = more drift). Wind zones push the ship sideways (visible streaks + HUD arrow).
-- **Altitude layers (light 2.5D):** *Low* (ground-hugging, hits mountains/canyon walls), *Mid*, *High* (above clouds, thin air). Changing altitude is a short transition (button/key) that scales sprites slightly and changes which hazards/enemies can hit you. Used heavily in the Alps/Andes (peaks) and Atlantic (storm ceilings). *(Phase 2 if too heavy for v1 — see §14.)*
+- **Altitude layers (light 2.5D):** *Low* (ground-hugging, hits mountains/canyon walls), *Mid*, *High* (above clouds, thin air). Changing altitude is a short transition (button/key) that scales sprites slightly and changes which hazards/enemies can hit you. Used heavily in the Alps/Andes (peaks) and Atlantic (storm ceilings). **Implemented:** three bands (▲/▼ or R/F, one step at a time); sprites grow slightly with height; birds/balloons live at *mid*, peaks/icebergs at *low*, storms/condors at *high*; entities of another band are faded and cannot hit you; two cloud decks (a high deck drawn above you when low, beneath you when high); shadows lengthen with altitude.
 
 ### 4.2 Vital resources (HUD)
 
@@ -507,12 +507,16 @@ The shipped game follows this PRD with the following deliberate deviations:
 - FR-X5: all 24 new missions reuse the existing mission-script engine; no new engine mechanics are required.
 - Out of scope for this release: a dedicated end credits sequence, expedition-only airships, a persistent "distance travelled" counter.
 
+### Time of day (implemented)
+
+Each mission has a start time (`dawn`, `day`, `sunset`, `dusk`, `night`) and can change it as a scripted event (`tod`, ~6 s transition, e.g. sunset → dusk → night). `src/game/lighting.ts` tints the scene, drives shadow direction/length/strength from the sun, and lights up houses, villages, bridges, lighthouses, vehicles, aircraft nav lights, searchlights and explosions at night; the player has a headlamp (bigger with the searchlight upgrade). Mission cards show the hour. Data: `src/data/timeofday.ts`.
+
 ## 18. Test strategy and regression catalogue
 
 **Layers.**
 1. *Unit* (Vitest, `tests/unit`): key bindings, economy rules, and **campaign data integrity** (`campaign.test.ts`: unique mission ids, a boss mission and boss definition per region, songs and unlock chains valid, Expedition ends in Vladivostok, scripts only use known entity kinds).
 2. *E2E smoke* (`tests/e2e/smoke.mjs`): UI path, AZERTY keyboard, mouse and touch steering.
-3. *E2E gameplay* (`gameplay.mjs`): boss fight → victory → save, boarding mini-game, tanker refuelling, supply drops, colour-blind markers, defeat reasons, save schema.
+3. *E2E gameplay* (`gameplay.mjs`): time-of-day lighting and shadows, three altitude layers, bomb craters, boss fight → victory → save, boarding mini-game, tanker refuelling, supply drops, colour-blind markers, defeat reasons, save schema.
 4. *E2E regions* (`regions.mjs`): every non-home mission (home + Expedition, 48 in total) starts and runs through its whole script with no console errors.
 5. *E2E expedition* (`expedition.mjs`): lock/unlock chain, World/Expedition switch, finale message, and each new boss spawns, fights and can be defeated.
 

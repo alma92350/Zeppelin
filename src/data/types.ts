@@ -1,4 +1,5 @@
 export interface Bi { fr: string; en: string }
+export type Tod = 'day' | 'dawn' | 'sunset' | 'dusk' | 'night';
 
 export type ObjType = 'reach' | 'kills' | 'deliver' | 'rescue' | 'unload' | 'photo' | 'extinguish' | 'board' | 'rings' | 'boss' | 'protect'
   | 'noCivilian' | 'noRare' | 'noFriendly' | 'hull' | 'stars' | 'speed' | 'noDamageFuel' | 'accuracy';
@@ -10,7 +11,7 @@ export interface Objective {
 
 export interface ScriptEvent {
   at: number; // scroll distance in px
-  do: 'spawn' | 'pickup' | 'weather' | 'wind' | 'dialog' | 'checkpoint' | 'tanker' | 'boss' | 'music' | 'corridor' | 'altitudeHint' | 'clearHazards' | 'flash';
+  do: 'spawn' | 'pickup' | 'weather' | 'wind' | 'dialog' | 'checkpoint' | 'tanker' | 'boss' | 'music' | 'corridor' | 'tod' | 'altitudeHint' | 'clearHazards' | 'flash';
   kind?: string; n?: number; x?: number | 'rand' | 'player' | 'left' | 'right'; y?: number; dx?: number; dy?: number;
   form?: 'line' | 'v' | 'col' | 'rand' | 'ring';
   opts?: Record<string, unknown>;
@@ -33,7 +34,8 @@ export interface Mission {
   supplies?: number; water?: number; cargoStart?: number;
   startFuel?: number; // fraction of tank
   loaner?: string[]; // 'camera' ...
-  night?: boolean;
+  night?: boolean; // legacy alias of tod: 'night'
+  tod?: Tod; // time of day at mission start
   endless?: boolean;
   objectives: Objective[]; bonus: Objective[];
   script: ScriptEvent[];

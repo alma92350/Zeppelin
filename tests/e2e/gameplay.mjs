@@ -71,6 +71,57 @@ const { page, start, scene, check, done } = await boot();
   await p.ctx.close();
 }
 
+// ---- three altitude layers (low / mid / high) ----
+{
+  const p = await page({ viewport: { width: 540, height: 960 } });
+  await start(p, 'al_01');
+  await scene(p, (s) => { s.ship.hull = 1e6; s.ship.stats.maxHull = 1e6; s.grace = 99; });
+  check(await scene(p, (s) => s.ship.layer === 'low'), 'the airship starts at low altitude');
+  await p.keyboard.press('KeyR');
+  await p.waitForFunction(() => window.__game.scene.getScene('Mission').ship.layer === 'mid', null, { timeout: 15000 });
+  check(true, 'R climbs from low to the mid layer');
+  const sc1 = await scene(p, (s) => s.ship.scale);
+  await p.keyboard.press('KeyR');
+  await p.waitForFunction(() => window.__game.scene.getScene('Mission').ship.layer === 'high', null, { timeout: 15000 });
+  const sc2 = await scene(p, (s) => s.ship.scale);
+  check(sc2 > sc1, `the airship sprite grows with altitude (${sc1.toFixed(2)} -> ${sc2.toFixed(2)})`);
+  const sh = await scene(p, (s) => ({ d: s.clouds.filter((c) => c.getData('hi')).map((c) => c.depth) }));
+  check(sh.d.every((d) => d < 7), 'above the clouds: high cloud deck is drawn beneath the airship');
+  await p.keyboard.press('KeyR');
+  await p.waitForTimeout(300);
+  check(await scene(p, (s) => s.ship.altTarget === 2), 'there is no layer above high');
+  await p.keyboard.press('KeyF'); await p.keyboard.press('KeyF');
+  await p.waitForFunction(() => window.__game.scene.getScene('Mission').ship.layer === 'low', null, { timeout: 15000 });
+  check(true, 'F twice descends back to low');
+  // peaks only hurt at low altitude
+  await scene(p, (s) => { s.ship.alt = 1; s.ship.altTarget = 1; s.ship.invuln = 0; s.ship.hull = 500; s.spawn('peak', s.ship.x, s.ship.y - 5); });
+  await p.waitForTimeout(700);
+  check(await scene(p, (s) => s.ship.hull === 500), 'a peak does not hurt at the mid layer');
+  await scene(p, (s) => { s.ship.alt = 0; s.ship.altTarget = 0; s.ship.invuln = 0; s.spawn('peak', s.ship.x, s.ship.y - 5); });
+  await p.waitForFunction(() => window.__game.scene.getScene('Mission').ship.hull < 500, null, { timeout: 15000 });
+  check(true, 'a peak hurts at the low layer');
+  await p.ctx.close();
+}
+
+// ---- time of day: lighting, shadows, scripted changes ----
+{
+  const p = await page({ viewport: { width: 540, height: 960 } }, '?lang=fr');
+  await start(p, 'fr_05');
+  check(await scene(p, (s) => s.lighting.tod) !== 'day', 'a night/dusk mission starts with its time of day');
+  await scene(p, (s) => s.setTod('day'));
+  await p.waitForFunction(() => window.__game.scene.getScene('Mission').lighting.night < 0.05, null, { timeout: 30000 });
+  check(true, 'at day there are no lights');
+  const sunDay = await scene(p, (s) => ({ ...s.sun }));
+  await scene(p, (s) => s.lighting.set('night', true));
+  const sunNight = await scene(p, (s) => ({ ...s.sun }));
+  check(await scene(p, (s) => s.lighting.night) > 0.9, 'at night the lighting is fully on');
+  check(sunNight.k < sunDay.k, 'shadows are fainter at night than at day (' + sunDay.k + ' > ' + sunNight.k + ')');
+  await scene(p, (s) => s.lighting.set('sunset', true));
+  const sunSet = await scene(p, (s) => ({ ...s.sun }));
+  check(Math.abs(sunSet.dx) > Math.abs(sunDay.dx), 'sunset shadows are longer than noon shadows');
+  await p.ctx.close();
+}
+
 // ---- bombs leave a crater on land (and only a splash at sea) ----
 {
   const p = await page({ viewport: { width: 540, height: 960 } });

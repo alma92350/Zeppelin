@@ -24,17 +24,17 @@ export class Ship {
   ammo = { guns: 0, flak: 0, missiles: 0, bombs: 0 };
   supplies = 0; water = 0; cargo = 0; maxWater = 0;
   weaponIdx = 0; payloads: Payload[] = ['bomb']; payloadIdx = 0;
-  altTarget: 0 | 1 = 0; alt = 0; // 0 = low, 1 = high
+  altTarget: 0 | 1 | 2 = 0; alt = 0; // 0 = low, 1 = mid, 2 = high (continuous while changing altitude)
   shieldT = 0; shieldCd = 0; boostT = 0; invuln = 0; flash = 0; dead = false; magnetT = 0;
   private nextFire = 0; private nextBomb = 0; private tick = 0;
   private leaking = false;
 
   get x() { return this.root.x; } set x(v: number) { this.root.x = v; }
   get y() { return this.root.y; } set y(v: number) { this.root.y = v; }
-  get layer(): 'low' | 'high' { return this.alt > 0.5 ? 'high' : 'low'; }
+  get layer(): 'low' | 'mid' | 'high' { return this.alt < 0.5 ? 'low' : this.alt < 1.5 ? 'mid' : 'high'; }
   get weapon() { return this.stats.weapons[this.weaponIdx % this.stats.weapons.length]; }
   get payload(): Payload { return this.payloads[this.payloadIdx % this.payloads.length]; }
-  get scale() { return 1 + 0.14 * this.alt; }
+  get scale() { return 1 + 0.1 * this.alt; }
 
   constructor(private scene: MissionScene, public stats: ShipStats, startFuel = 1) {
     const def = stats.def;
@@ -77,13 +77,13 @@ export class Ship {
     const st = this.stats;
     this.tick += dt;
     // altitude
-    if (inp.altUp) this.setAlt(1);
-    if (inp.altDown) this.setAlt(0);
+    if (inp.altUp) this.stepAlt(1);
+    if (inp.altDown) this.stepAlt(-1);
     const altSpeed = 1.8;
     this.alt += Math.sign(this.altTarget - this.alt) * Math.min(Math.abs(this.altTarget - this.alt), altSpeed * dt);
     // gas-starved ships sink
     const gasPct = this.gas / st.maxGas;
-    if (gasPct < 0.3 && this.altTarget === 1) this.altTarget = 0;
+    if (gasPct < 0.3 && this.altTarget === 2) this.altTarget = 1; // gas-starved ships cannot reach the ceiling
 
     // thrust
     const noFuel = this.fuel <= 0;
@@ -93,17 +93,18 @@ export class Ship {
     if (this.scene.region.thinAir && this.layer === 'high') speed *= 0.85;
     const k = Math.min(1, dt * st.inertia * (this.boostT > 0 ? 1.6 : 1));
     const mag = Math.hypot(inp.move.x, inp.move.y);
-    this.vx += (inp.move.x * speed - this.vx) * k + this.scene.windX * dt * 0.9;
+    this.vx += (inp.move.x * speed - this.vx) * k + this.scene.windX * dt * 0.9 * (0.75 + 0.25 * this.alt); // winds blow harder higher up
     this.vy += (inp.move.y * speed - this.vy) * k;
     this.x = Phaser.Math.Clamp(this.x + this.vx * dt, 40, GAME_W - 40);
     this.y = Phaser.Math.Clamp(this.y + this.vy * dt, 120, GAME_H - 120);
     this.root.setAngle(this.vx * 0.05);
     const sc = this.scale; this.root.setScale(sc);
-    this.root.setDepth(this.layer === 'high' ? 13.5 : 7);
+    this.root.setDepth(this.layer === 'high' ? 13.5 : this.layer === 'mid' ? 7.8 : 7);
 
     // shadow
     const off = 18 + 26 * this.alt;
-    this.shadow.setPosition(this.x + off * 0.6, this.y + off).setAngle(this.root.angle).setScale(1 + 0.02 * this.alt).setAlpha(0.8 - 0.25 * this.alt);
+    const sun = this.scene.sun, hm = 1 + 0.9 * this.alt; // shadow follows the sun / moon
+    this.shadow.setPosition(this.x + sun.dx * hm, this.y + sun.dy * hm).setAngle(this.root.angle).setScale(1 + 0.02 * this.alt).setAlpha((0.8 - 0.25 * this.alt) * Math.min(1.3, sun.k));
 
     // fuel burn
     if (!noFuel) {
@@ -138,8 +139,11 @@ export class Ship {
     if (inp.bomb && time > this.nextBomb) this.dropPayload(time);
   }
 
-  setAlt(a: 0 | 1) {
-    if (a === 1 && this.gas / this.stats.maxGas < 0.3) return;
+  /** Climb (+1) or descend (-1) one layer: low -> mid -> high. */
+  stepAlt(d: 1 | -1) {
+    const a = Math.max(0, Math.min(2, this.altTarget + d)) as 0 | 1 | 2;
+    if (a === this.altTarget) return;
+    if (a === 2 && this.gas / this.stats.maxGas < 0.3) return;
     this.altTarget = a; audio.sfx('click');
   }
 

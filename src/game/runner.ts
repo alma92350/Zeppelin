@@ -120,6 +120,7 @@ export class Runner {
       case 'checkpoint': s.setCheckpoint(); break;
       case 'tanker': s.spawn('tanker', typeof ev.x === 'number' ? ev.x : GAME_W / 2, -140, { ...(ev.opts ?? {}) }); break;
       case 'boss': s.spawnBoss(ev.boss ?? ''); break;
+      case 'tod': s.setTod((ev.type ?? 'day') as import('../data/types').Tod); break;
       case 'music': if (ev.song) audio.playSong(ev.song); break;
       case 'clearHazards': break;
       default: break;

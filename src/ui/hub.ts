@@ -53,6 +53,9 @@ export function missionUnlocked(m: Mission): boolean {
   const list = missionsOfRegion(m.region); const idx = list.findIndex((x) => x.id === m.id);
   return idx <= 0 || missionDone(list[idx - 1].id);
 }
+import { TOD_ICON } from '../data/timeofday';
+const TOD_FR: Record<string, string> = { dawn: 'Aube', sunset: 'Coucher de soleil', dusk: 'Crépuscule', night: 'Nuit', day: 'Jour' };
+const TOD_EN: Record<string, string> = { dawn: 'Dawn', sunset: 'Sunset', dusk: 'Dusk', night: 'Night', day: 'Day' };
 let selRegion = 'france';
 const PIN: Record<string, string> = { france: '🗼', alps: '🏔️', atlantic: '🌊', andes: '🦙', canyon: '🏜️', germany: '🏰', poland: '🌾', russia: '⛪', siberia: '❄️', vladivostok: '⚓' };
 export function openCampaign(region = selRegion) {
@@ -76,7 +79,7 @@ export function openCampaign(region = selRegion) {
 }
 function missionCard(m: Mission) {
   const ok = missionUnlocked(m); const rec = save.missions[m.id];
-  return `<div class="card ${ok ? '' : 'locked'}"><div class="icon">${ARCH_ICON[m.archetype] ?? '✈️'}</div><div class="grow"><b>${m.order}. ${esc(bi(m.title))}</b><div class="muted">${esc(bi(ARCH_NAME[m.archetype] ?? ARCH_NAME.patrol))} · ⭐ ${m.rewards.stars}</div></div>
+  return `<div class="card ${ok ? '' : 'locked'}"><div class="icon">${ARCH_ICON[m.archetype] ?? '✈️'}</div><div class="grow"><b>${m.order}. ${esc(bi(m.title))}</b><div class="muted">${m.tod && m.tod !== 'day' ? TOD_ICON[m.tod] + ' ' + L(TOD_FR[m.tod], TOD_EN[m.tod]) + ' · ' : ''}${esc(bi(ARCH_NAME[m.archetype] ?? ARCH_NAME.patrol))} · ⭐ ${m.rewards.stars}</div></div>
     <div class="medal">${medalIcon(rec?.medal ?? 0)}</div><button class="${ok ? 'primary' : ''}" data-m="${m.id}" ${ok ? '' : 'disabled'}>${ok ? L('Voir', 'View') : '🔒'}</button></div>`;
 }
 function freeCard(region: string, ok: boolean) {
