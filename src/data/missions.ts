@@ -1,15 +1,16 @@
 import type { Mission } from './types';
 import { FRANCE } from './missions_france';
 import { ALPS, ATLANTIC, ANDES, CANYON } from './missions_regions';
+import { RIVIERA, TULIPS, AEGEAN } from './missions_peace';
 import { GERMANY, POLAND, RUSSIA, SIBERIA, VLADIVOSTOK } from './missions_eurasia';
 
 import { withTimeOfDay } from './timeofday';
-export const MISSIONS: Mission[] = [...FRANCE, ...ALPS, ...ATLANTIC, ...ANDES, ...CANYON, ...GERMANY, ...POLAND, ...RUSSIA, ...SIBERIA, ...VLADIVOSTOK].map(withTimeOfDay);
+export const MISSIONS: Mission[] = [...FRANCE, ...ALPS, ...ATLANTIC, ...ANDES, ...CANYON, ...GERMANY, ...POLAND, ...RUSSIA, ...SIBERIA, ...VLADIVOSTOK, ...RIVIERA, ...TULIPS, ...AEGEAN].map(withTimeOfDay);
 export const missionById = (id: string): Mission => MISSIONS.find((m) => m.id === id) ?? (id.endsWith('_free') ? freeFlight(id.replace('_free', '')) : MISSIONS[0]);
 export const missionsOfRegion = (r: string) => MISSIONS.filter((m) => m.region === r).sort((a, b) => a.order - b.order);
 
 import { REGIONS } from './regions';
-export const BOSS_OF: Record<string, string> = { france: 'fr_boss', alps: 'alps_boss', atlantic: 'atl_boss', andes: 'andes_boss', canyon: 'canyon_boss', germany: 'de_boss', poland: 'pl_boss', russia: 'ru_boss', siberia: 'si_boss', vladivostok: 'vl_boss' };
+export const BOSS_OF: Record<string, string> = { france: 'fr_boss', alps: 'alps_boss', atlantic: 'atl_boss', andes: 'andes_boss', canyon: 'canyon_boss', germany: 'de_boss', poland: 'pl_boss', russia: 'ru_boss', siberia: 'si_boss', vladivostok: 'vl_boss', riviera: 'rv_04', tulips: 'tu_04', aegean: 'ae_04' };
 export function freeFlight(region: string): Mission {
   const r = REGIONS.find((x) => x.id === region)!;
   return {

@@ -511,6 +511,10 @@ The shipped game follows this PRD with the following deliberate deviations:
 
 Each mission has a start time (`dawn`, `day`, `sunset`, `dusk`, `night`) and can change it as a scripted event (`tod`, ~6 s transition, e.g. sunset → dusk → night). `src/game/lighting.ts` tints the scene, drives shadow direction/length/strength from the sun, and lights up houses, villages, bridges, lighthouses, vehicles, aircraft nav lights, searchlights and explosions at night; the player has a headlamp (bigger with the searchlight upgrade). Mission cards show the hour. Data: `src/data/timeofday.ts`.
 
+### Peaceful flights (implemented)
+
+A third campaign tab, **🕊️ Peaceful flights**, with three regions — **Riviera → Tulip Country → Aegean Islands** — of four missions each. No enemy appears (only birds, balloons, wind, fog and the odd storm); mission cards carry a dove. Mission types: **sightseeing** (hover over vistas, fly through rings, fireworks finale at night), **passenger transport** (board people on beaches/quays, shuttle them to a welcome pad; two seats), **cargo delivery** (crate drops on villages with crosswinds). The Riviera is open from the start; each region's finale unlocks the next. Medals reward a clean hull, speed and not harming rare birds. Data: `src/data/missions_peace.ts`; tests: `peace.mjs` and the *peaceful regions* unit test (no foe kinds in any script or free-flight table).
+
 ## 18. Test strategy and regression catalogue
 
 **Layers.**
@@ -518,6 +522,7 @@ Each mission has a start time (`dawn`, `day`, `sunset`, `dusk`, `night`) and can
 2. *E2E smoke* (`tests/e2e/smoke.mjs`): UI path, AZERTY keyboard, mouse and touch steering.
 3. *E2E gameplay* (`gameplay.mjs`): time-of-day lighting and shadows, three altitude layers, bomb craters, boss fight → victory → save, boarding mini-game, tanker refuelling, supply drops, colour-blind markers, defeat reasons, save schema.
 4. *E2E regions* (`regions.mjs`): every non-home mission (home + Expedition, 48 in total) starts and runs through its whole script with no console errors.
+5b. *E2E peaceful flights* (`peace.mjs`): map/unlock chain, no foes, passenger boarding.
 5. *E2E expedition* (`expedition.mjs`): lock/unlock chain, World/Expedition switch, finale message, and each new boss spawns, fights and can be defeated.
 
 CI (`.github/workflows/deploy.yml`) runs unit + build + all e2e before deploying `gh-pages`; a failing test blocks the deploy.

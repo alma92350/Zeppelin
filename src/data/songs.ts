@@ -155,6 +155,42 @@ export const SONGS: Record<string, Song> = {
     drums: ['k', n, 'h', n, 's', 'h', n, 'h', 'k', 'k', 'h', n, 's', 'h', 'k', 'h'],
     voices: { lead: 'brass', bass: 'bass', pad: 'strings', arp: 'pluck' },
   },
+  // Sunny, easy bossa
+  riviera: {
+    bpm: 104, beatsPerBar: 4, stepsPerBar: 16, root: 48, scale: MAJ, chords: [0, 5, 1, 4],
+    lead: [
+      [4, n, 2, n, 0, n, 2, 4, 5, n, 4, n, 2, n, n, n],
+      [2, n, 4, n, 5, n, 4, n, 2, n, 0, n, n, n, n, n],
+    ],
+    bass: [0, n, n, 4, n, n, 0, n, n, 4, n, n, 0, n, 4, n],
+    arp: [0, 2, 4, 2],
+    drums: ['k', n, n, 'h', n, 'h', 's', n, 'k', n, 'h', n, n, 'h', 's', 'h'],
+    voices: { lead: 'pluck', bass: 'bass', pad: 'pad', arp: 'bell' },
+  },
+  // Light waltz-ish folk
+  tulips: {
+    bpm: 132, beatsPerBar: 3, stepsPerBar: 12, root: 52, scale: MAJ, chords: [0, 3, 4, 0],
+    lead: [
+      [4, n, n, 2, n, n, 0, n, 2, 4, n, n],
+      [5, n, n, 4, n, n, 2, n, 0, n, n, n],
+    ],
+    bass: [0, n, n, 4, n, n, 0, n, n, 4, n, n],
+    arp: [0, 4, 2, 4],
+    drums: ['k', n, 'h', 's', n, 'h', 'k', n, 'h', 's', 'h', n],
+    voices: { lead: 'accordion', bass: 'bass', pad: 'strings', arp: 'bell' },
+  },
+  // Dreamy island modal
+  aegean: {
+    bpm: 96, beatsPerBar: 4, stepsPerBar: 16, root: 45, scale: PMAJ, chords: [0, 2, 1, 3],
+    lead: [
+      [4, n, 3, n, 2, n, 0, n, 1, n, 2, n, 3, n, n, n],
+      [0, n, 1, n, 2, n, 3, n, 4, n, 3, n, 2, n, n, n],
+    ],
+    bass: [0, n, n, n, 0, n, n, 2, 0, n, n, n, 2, n, 0, n],
+    arp: [0, 2, 4, 2, 3, 1],
+    drums: ['k', n, n, n, 's', n, 'h', n, 'k', n, 'h', n, 's', n, 'h', 'h'],
+    voices: { lead: 'pan', bass: 'bass', pad: 'pad', arp: 'pluck' },
+  },
   // Tense minor
   boss: {
     bpm: 138, beatsPerBar: 4, stepsPerBar: 16, root: 43, scale: MIN, chords: [0, 0, 5, 4],

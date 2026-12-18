@@ -24,6 +24,9 @@ export const TOD_PLAN: Record<string, { start: Tod; then?: [number, Tod][] }> = 
   ru_01: { start: 'dawn' }, ru_02: { start: 'night' }, ru_03: { start: 'dusk' }, ru_04: { start: 'sunset' }, ru_boss: { start: 'night' },
   // Siberia
   si_01: { start: 'sunset' }, si_02: { start: 'night' }, si_03: { start: 'dawn' }, si_04: { start: 'dusk' }, si_boss: { start: 'dawn' },
+  // Peaceful flights
+  rv_01: { start: 'dawn' }, rv_03: { start: 'sunset' }, rv_04: { start: 'night' }, tu_01: { start: 'dawn' }, tu_03: { start: 'dawn' }, tu_04: { start: 'sunset' },
+  ae_01: { start: 'dawn' }, ae_03: { start: 'dusk' }, ae_04: { start: 'sunset', then: [[5500, 'dusk']] },
   // Vladivostok
   vl_01: { start: 'dawn' }, vl_02: { start: 'sunset', then: [[4500, 'dusk']] }, vl_03: { start: 'night' }, vl_boss: { start: 'sunset', then: [[2300, 'dusk'], [4000, 'night']] },
 };

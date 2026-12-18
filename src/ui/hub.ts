@@ -57,7 +57,7 @@ import { TOD_ICON } from '../data/timeofday';
 const TOD_FR: Record<string, string> = { dawn: 'Aube', sunset: 'Coucher de soleil', dusk: 'Crépuscule', night: 'Nuit', day: 'Jour' };
 const TOD_EN: Record<string, string> = { dawn: 'Dawn', sunset: 'Sunset', dusk: 'Dusk', night: 'Night', day: 'Day' };
 let selRegion = 'france';
-const PIN: Record<string, string> = { france: '🗼', alps: '🏔️', atlantic: '🌊', andes: '🦙', canyon: '🏜️', germany: '🏰', poland: '🌾', russia: '⛪', siberia: '❄️', vladivostok: '⚓' };
+const PIN: Record<string, string> = { france: '🗼', alps: '🏔️', atlantic: '🌊', andes: '🦙', canyon: '🏜️', germany: '🏰', poland: '🌾', russia: '⛪', siberia: '❄️', vladivostok: '⚓', riviera: '🏖️', tulips: '🌷', aegean: '🏝️' };
 export function openCampaign(region = selRegion) {
   selRegion = region; const r = regionById(region); const grp = r.group ?? 'world';
   const list = missionsOfRegion(region);
@@ -65,7 +65,7 @@ export function openCampaign(region = selRegion) {
   const freeOk = regionUnlocked(region) && doneCount >= 3;
   const n = showScreen(h(`<div class="screen solid"><div class="panel wide">
     <div class="topbar"><h2>🗺️ ${L('Campagne', 'Campaign')}</h2>${statusBar()}<button data-a="back" class="small">⬅ ${L('Menu', 'Menu')}</button></div>
-    <div class="row" style="margin:4px 0">${(['world', 'expedition'] as const).map((gp) => `<button class="small ${grp === gp ? 'primary' : ''}" data-group="${gp}">${gp === 'world' ? '🌍 ' + L('Monde', 'World') : '🚂 ' + L('Expédition Eurasie → Vladivostok', 'Eurasia Expedition → Vladivostok')}</button>`).join('')}</div>
+    <div class="row" style="margin:4px 0">${(['world', 'expedition', 'peace'] as const).map((gp) => `<button class="small ${grp === gp ? 'primary' : ''}" data-group="${gp}">${gp === 'world' ? '🌍 ' + L('Monde', 'World') : gp === 'peace' ? '🕊️ ' + L('Vols paisibles', 'Peaceful flights') : '🚂 ' + L('Expédition Eurasie → Vladivostok', 'Eurasia Expedition → Vladivostok')}</button>`).join('')}</div>
     <div class="map ${grp}">${REGIONS.filter((rg) => (rg.group ?? 'world') === grp).map((rg) => `<button class="pin ${rg.id === region ? 'sel' : ''} ${regionUnlocked(rg.id) ? '' : 'lock'}" data-region="${rg.id}" style="left:${rg.mapPos.x * 100}%;top:${rg.mapPos.y * 100}%"><span>${PIN[rg.id] ?? '📍'}</span>${esc(bi(rg.name))}</button>`).join('')}</div>
     <h3>${esc(bi(r.name))} <span class="muted">— ${esc(bi(r.tag))}</span></h3>
     ${regionUnlocked(region) ? '' : `<p class="muted">🔒 ${L('Terminez le boss de la région précédente pour débloquer.', 'Beat the previous region\'s boss to unlock.')}</p>`}
@@ -73,13 +73,13 @@ export function openCampaign(region = selRegion) {
       ${freeCard(region, freeOk)}</div>
   </div></div>`));
   on(n, '[data-region]', (_e, el) => openCampaign(el.dataset.region!));
-  on(n, '[data-group]', (_e, el) => openCampaign(el.dataset.group === 'expedition' ? 'germany' : 'france'));
+  on(n, '[data-group]', (_e, el) => openCampaign(({ expedition: 'germany', peace: 'riviera' } as Record<string, string>)[el.dataset.group!] ?? 'france'));
   on(n, '[data-m]', (_e, el) => { audio.unlock(); audio.sfx('click'); openBriefing(el.dataset.m!); });
   on(n, '[data-a=back]', () => openHome());
 }
 function missionCard(m: Mission) {
   const ok = missionUnlocked(m); const rec = save.missions[m.id];
-  return `<div class="card ${ok ? '' : 'locked'}"><div class="icon">${ARCH_ICON[m.archetype] ?? '✈️'}</div><div class="grow"><b>${m.order}. ${esc(bi(m.title))}</b><div class="muted">${m.tod && m.tod !== 'day' ? TOD_ICON[m.tod] + ' ' + L(TOD_FR[m.tod], TOD_EN[m.tod]) + ' · ' : ''}${esc(bi(ARCH_NAME[m.archetype] ?? ARCH_NAME.patrol))} · ⭐ ${m.rewards.stars}</div></div>
+  return `<div class="card ${ok ? '' : 'locked'}"><div class="icon">${ARCH_ICON[m.archetype] ?? '✈️'}</div><div class="grow"><b>${m.order}. ${esc(bi(m.title))}</b><div class="muted">${m.peaceful ? '🕊️ ' : ''}${m.tod && m.tod !== 'day' ? TOD_ICON[m.tod] + ' ' + L(TOD_FR[m.tod], TOD_EN[m.tod]) + ' · ' : ''}${esc(bi(ARCH_NAME[m.archetype] ?? ARCH_NAME.patrol))} · ⭐ ${m.rewards.stars}</div></div>
     <div class="medal">${medalIcon(rec?.medal ?? 0)}</div><button class="${ok ? 'primary' : ''}" data-m="${m.id}" ${ok ? '' : 'disabled'}>${ok ? L('Voir', 'View') : '🔒'}</button></div>`;
 }
 function freeCard(region: string, ok: boolean) {

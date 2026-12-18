@@ -37,6 +37,7 @@ export interface Mission {
   night?: boolean; // legacy alias of tod: 'night'
   tod?: Tod; // time of day at mission start
   endless?: boolean;
+  peaceful?: boolean; // no enemies: passengers, cargo and sightseeing
   objectives: Objective[]; bonus: Objective[];
   script: ScriptEvent[];
   rewards: { stars: number; xp: number };
@@ -53,5 +54,5 @@ export interface Region {
   freeFlight: { kind: string; w: number; from?: number }[];
   mapPos: { x: number; y: number }; // position on campaign map (0..1)
   bossSong?: string;
-  group?: 'world' | 'expedition'; requires?: string; // requires: region id whose boss must be beaten
+  group?: 'world' | 'expedition' | 'peace'; requires?: string; // requires: region id whose boss must be beaten
 }

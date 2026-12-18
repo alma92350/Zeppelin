@@ -55,5 +55,20 @@ export const REGIONS: Region[] = [
     song: 'vladivostok', ambient: 'sea', baseWind: 12, tint: 0xffb080, tintAlpha: 0.08, mapPos: { x: 0.9, y: 0.6 },
     freeFlight: [{ kind: 'jet', w: 4 }, { kind: 'gull', w: 4 }, { kind: 'ship', w: 3 }, { kind: 'sub', w: 2 }, { kind: 'battery', w: 2 }, { kind: 'bomber', w: 2, from: 3000 }, { kind: 'pirate', w: 1, from: 4500 }],
   },
+  {
+    id: 'riviera', group: 'peace', name: { fr: 'Riviera', en: 'Riviera' }, tag: { fr: 'Plages, palmiers et feux d\'artifice', en: 'Beaches, palms and fireworks' }, colors: [0x3fb4d8, 0xf2d9a0],
+    song: 'riviera', ambient: 'sea', baseWind: 6, tint: 0xffe0b0, tintAlpha: 0.05, mapPos: { x: 0.2, y: 0.5 },
+    freeFlight: [{ kind: 'gull', w: 6 }, { kind: 'balloon', w: 3 }, { kind: 'goose', w: 2 }, { kind: 'thermal', w: 2 }],
+  },
+  {
+    id: 'tulips', group: 'peace', requires: 'riviera', name: { fr: 'Pays des tulipes', en: 'Tulip Country' }, tag: { fr: 'Champs fleuris, moulins et canaux', en: 'Flower fields, windmills and canals' }, colors: [0xe84a7f, 0x7cc576],
+    song: 'tulips', ambient: 'wind', baseWind: 12, tint: 0xfff0d0, tintAlpha: 0.04, mapPos: { x: 0.5, y: 0.3 },
+    freeFlight: [{ kind: 'goose', w: 6 }, { kind: 'balloon', w: 3 }, { kind: 'gull', w: 2 }, { kind: 'thermal', w: 2 }],
+  },
+  {
+    id: 'aegean', group: 'peace', requires: 'tulips', name: { fr: 'Îles de l\'Égée', en: 'Aegean Islands' }, tag: { fr: 'Villages blancs, criques turquoise et meltem', en: 'White villages, turquoise coves and the meltem' }, colors: [0x1fa0d0, 0xf4f4f0],
+    song: 'aegean', ambient: 'sea', baseWind: 14, tint: 0xfff2d8, tintAlpha: 0.05, mapPos: { x: 0.78, y: 0.6 },
+    freeFlight: [{ kind: 'gull', w: 6 }, { kind: 'eagle', w: 2 }, { kind: 'storm', w: 1, from: 1500 }, { kind: 'balloon', w: 2 }],
+  },
 ];
 export const regionById = (id: string) => REGIONS.find((r) => r.id === id) ?? REGIONS[0];

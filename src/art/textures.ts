@@ -290,6 +290,35 @@ export function ensureGround(scene: Phaser.Scene, region: string) {
         for (let i = 0; i < 50; i++) { const x = rnd.between(0, S), y = rnd.between(0, S); if (x > edge(y) + 14) { g.lineStyle(3, 0xcdeaff, 0.6).beginPath().arc(x, y, 12, Math.PI * 1.1, Math.PI * 1.9).strokePath(); } }
         break;
       }
+      case 'riviera': {
+        g.fillStyle(0x3fb4d8).fillRect(0, 0, S, S);
+        for (let i = 0; i < 20; i++) { const x = rnd.between(0, S), y = rnd.between(0, S), r = rnd.between(50, 120); wrap(S, x, y, r, (X, Y) => g.fillStyle(i % 2 ? 0x4cc4e6 : 0x2fa0c8, 0.45).fillCircle(X, Y, r)); }
+        const edge = (y: number) => 250 + 60 * Math.sin((y / S) * Math.PI * 2) + 18 * Math.sin((y / S) * Math.PI * 7);
+        g.fillStyle(0xf2d9a0).beginPath().moveTo(S + 10, -10); for (let y = -10; y <= S + 10; y += 6) g.lineTo(edge(y), y); g.lineTo(S + 10, S + 10).closePath().fillPath();
+        g.lineStyle(10, 0xbfeef5, 0.9).beginPath(); for (let y = -10; y <= S + 10; y += 6) { y === -10 ? g.moveTo(edge(y) - 4, y) : g.lineTo(edge(y) - 4, y); } g.strokePath();
+        for (let i = 0; i < 26; i++) { const y = rnd.between(0, S), x = rnd.between(edge(y) + 30, S + 10); wrap(S, x, y, 40, (X, Y) => polygonBlob(g, X, Y, rnd.between(24, 48), rnd, rnd.pick([0x6fae62, 0x8cc070, 0x57a05a]), 0.95, 9, 0.35)); }
+        for (let i = 0; i < 40; i++) { const y = rnd.between(0, S), x = rnd.between(edge(y) + 20, S - 10); if (i % 2 === 0) lt(x + 6, y + 6); g.fillStyle(rnd.pick([0xf6ead2, 0xf4c9a0, 0xfff4e0])).fillRect(x, y, rnd.between(10, 18), rnd.between(10, 14)); g.fillStyle(0xd4553a).fillRect(x, y, 14, 3); }
+        for (let i = 0; i < 14; i++) { const y = rnd.between(0, S), x = rnd.between(edge(y) + 4, edge(y) + 26); g.fillStyle(0x2f8f4a).fillCircle(x, y, 5); g.fillStyle(0xf4f4f0).fillRect(x - 1, y - 1, 2, 2); }
+        for (let i = 0; i < 28; i++) { const x = rnd.between(0, Math.max(10, 200)), y = rnd.between(0, S); if (x < edge(y) - 30) { g.fillStyle(0xffffff).fillEllipse(x, y, 14, 5); g.fillStyle(rnd.pick([0xff5a4a, 0x2f6fd0, 0xffd23f])).fillRect(x - 3, y - 1, 6, 2); } }
+        break;
+      }
+      case 'tulips': {
+        g.fillStyle(0x7cc576).fillRect(0, 0, S, S);
+        const cols = [0xe84a7f, 0xf2c230, 0xe8652f, 0xffffff, 0xb04fd0, 0xd93a3a];
+        for (let y = 0; y < S; y += 64) for (let x = 0; x < S; x += 96) { const c = rnd.pick(cols); g.fillStyle(c, 0.95).fillRect(x + 2, y + 2, 90, 58); g.lineStyle(2, 0x000000, 0.08); for (let i = 5; i < 58; i += 7) g.lineBetween(x + 2, y + 2 + i, x + 92, y + 2 + i); }
+        const canal = (lw: number, c: number, a: number) => { g.lineStyle(lw, c, a).beginPath(); for (let y = -10; y <= S + 10; y += 6) { const x = 140 + 50 * Math.sin((y / S) * Math.PI * 2 + 0.5); y === -10 ? g.moveTo(x, y) : g.lineTo(x, y); } g.strokePath(); };
+        canal(22, 0x4a9ed8, 1); canal(7, 0xa8dcff, 0.7);
+        for (let i = 0; i < 6; i++) { const x = rnd.between(260, 500), y = rnd.between(20, S - 40); lt(x + 8, y + 6); g.fillStyle(0xf4ead5).fillRect(x, y, 14, 14); g.fillStyle(0x8a5a3a).fillTriangle(x - 2, y, x + 16, y, x + 7, y - 9); g.lineStyle(2, 0xd4b88a).lineBetween(x + 7, y + 4, x + 22, y - 12).lineBetween(x + 7, y + 4, x - 8, y - 12); }
+        for (let i = 0; i < 6; i++) { const x = rnd.between(160, 520), y = rnd.between(0, S); g.fillStyle(0x4aa05a).fillCircle(x, y, rnd.between(3, 5)); }
+        break;
+      }
+      case 'aegean': {
+        g.fillStyle(0x1fa0d0).fillRect(0, 0, S, S);
+        for (let i = 0; i < 26; i++) { const x = rnd.between(0, S), y = rnd.between(0, S), r = rnd.between(50, 120); wrap(S, x, y, r, (X, Y) => g.fillStyle(i % 2 ? 0x30b4e0 : 0x1a8cc0, 0.5).fillCircle(X, Y, r)); }
+        for (let i = 0; i < 4; i++) { const x = rnd.between(60, S - 60), y = rnd.between(0, S), r = rnd.between(60, 110); wrap(S, x, y, r, (X, Y) => { polygonBlob(g, X, Y, r + 12, rnd, 0x8fe4f0, 0.8, 12, 0.3); polygonBlob(g, X, Y, r, rnd, 0xe8dcc0, 0.98, 12, 0.35); polygonBlob(g, X, Y, r * 0.7, rnd, rnd.pick([0xa8b878, 0xc4b890]), 0.98, 11, 0.4); for (let k = 0; k < 9; k++) { const hx = X + rnd.between(-r * 0.5, r * 0.5), hy = Y + rnd.between(-r * 0.5, r * 0.5); if (k % 2 === 0) lt(hx + 5, hy + 5); g.fillStyle(0xffffff).fillRect(hx, hy, rnd.between(9, 15), rnd.between(8, 12)); g.fillStyle(0x2f6fd0).fillRect(hx + 2, hy - 2, 6, 3); } }); }
+        for (let i = 0; i < 50; i++) { const x = rnd.between(0, S), y = rnd.between(0, S); g.lineStyle(3, 0xffffff, 0.55).beginPath().arc(x, y, 11, Math.PI * 1.1, Math.PI * 1.9).strokePath(); }
+        break;
+      }
       default: g.fillStyle(0x7cc576).fillRect(0, 0, S, S);
     }
   });
