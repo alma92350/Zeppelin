@@ -64,4 +64,14 @@ const pins = (p) => p.evaluate(() => [...document.querySelectorAll('#ui .map .pi
   check(await p.evaluate(() => document.querySelector('#ui h3').getBoundingClientRect().top < 260), 'clicking a region pin scrolls its mission list into view (R9)');
   await p.ctx.close();
 }
+// ---- R10: a map pin must not move while pressed (the click was lost when it jumped from under the cursor)
+{
+  const p = await page({ viewport: { width: 722, height: 870 } }, '?lang=en');
+  await p.waitForSelector('#ui button.primary', { timeout: 15000 }); await p.click('#ui button.primary'); await p.waitForSelector('#ui .map');
+  const pin = p.locator('#ui [data-region=alps]'); const b0 = await pin.boundingBox();
+  await p.mouse.move(b0.x + b0.width / 2, b0.y + 15); await p.mouse.down();
+  const b1 = await pin.boundingBox();
+  check(Math.abs(b1.x - b0.x) < 0.5 && Math.abs(b1.y - b0.y) < 0.5, `a pressed map pin stays under the cursor (${Math.round(b1.x - b0.x)},${Math.round(b1.y - b0.y)} px)`);
+  await p.mouse.up(); await p.ctx.close();
+}
 done();

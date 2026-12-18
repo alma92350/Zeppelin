@@ -549,6 +549,7 @@ CI (`.github/workflows/deploy.yml`) runs unit + build + all e2e before deploying
 | R7 | Scripted single spawns ignored their `x` (villages, safe zones, rings landed at random positions) | `form` defaulted to `rand` when `n = 1` | `weather.mjs`: storm cell/gust placement; `runner.ts` honours numeric `x` |
 | R8 | Weakened pirates exploded on contact before they could be boarded | Ramming dealt 3 damage to any destructible foe | `gameplay.mjs`: *ramming a weakened pirate does not kill it*; boardable ships are bumped, never rammed |
 | R9 | After finishing a region, clicking the next region's pin seemed to do nothing | The mission list is below the map and stayed off-screen on short viewports | `peace.mjs`: *clicking a region pin scrolls its mission list into view* |
+| R10 | Clicking a region pin did nothing until the mouse was moved onto the pin's new position | The generic pressed-button `transform: translateY(2px)` replaced the pin's centring transform, so it jumped on mouse-down | `peace.mjs`: *a pressed map pin stays under the cursor* |
 | R6 | Stale build served from cache | Static hosting cache | Build id shown on the Home screen |
 
 **Rule.** Every bug fixed from now on gets a regression test and a row in this table before it is merged.
