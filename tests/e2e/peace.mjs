@@ -54,4 +54,14 @@ const pins = (p) => p.evaluate(() => [...document.querySelectorAll('#ui .map .pi
   check(await p.evaluate(() => !document.querySelector('#ui .map .pin[data-region=alps]').classList.contains('lock') && !!document.querySelector('#ui [data-m=al_01]:not([disabled])')), 'beating the France boss unlocks the Alps and their first mission');
   await p.ctx.close();
 }
+// ---- R9: clicking a region pin brings that region's mission list into view (it sits below the map)
+{
+  const p = await page({ viewport: { width: 1280, height: 720 } }, '?lang=en');
+  await p.evaluate((k) => localStorage.setItem(k, JSON.stringify({ v: 1, missions: { fr_boss: { done: true, medal: 1 } } })), KEY);
+  await p.reload(); await p.waitForFunction(() => window.__game?.scene.isActive('Menu'), null, { timeout: 30000 });
+  await p.waitForSelector('#ui button.primary'); await p.click('#ui button.primary'); await p.waitForSelector('#ui .map'); await p.click('#ui [data-region=alps]');
+  await p.waitForFunction(() => { const h = document.querySelector('#ui h3'); return h && h.getBoundingClientRect().top < 260; }, null, { timeout: 10000 }).catch(() => {});
+  check(await p.evaluate(() => document.querySelector('#ui h3').getBoundingClientRect().top < 260), 'clicking a region pin scrolls its mission list into view (R9)');
+  await p.ctx.close();
+}
 done();

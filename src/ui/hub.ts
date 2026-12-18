@@ -58,7 +58,7 @@ const TOD_FR: Record<string, string> = { dawn: 'Aube', sunset: 'Coucher de solei
 const TOD_EN: Record<string, string> = { dawn: 'Dawn', sunset: 'Sunset', dusk: 'Dusk', night: 'Night', day: 'Day' };
 let selRegion = 'france';
 const PIN: Record<string, string> = { france: '🗼', alps: '🏔️', atlantic: '🌊', andes: '🦙', canyon: '🏜️', germany: '🏰', poland: '🌾', russia: '⛪', siberia: '❄️', vladivostok: '⚓', riviera: '🏖️', tulips: '🌷', aegean: '🏝️', p_alps: '🚠', p_andes: '🦙', p_atlantic: '🐋', p_canyon: '🛶' };
-export function openCampaign(region = selRegion) {
+export function openCampaign(region = selRegion, scrollToList = false) {
   selRegion = region; const r = regionById(region); const grp = r.group ?? 'world';
   const list = missionsOfRegion(region);
   const doneCount = list.filter((m) => missionDone(m.id)).length;
@@ -72,7 +72,8 @@ export function openCampaign(region = selRegion) {
     <div class="col">${list.length ? list.map((m) => missionCard(m)).join('') : `<p class="muted">${L('Bientôt disponible…', 'Coming soon…')}</p>`}
       ${freeCard(region, freeOk)}</div>
   </div></div>`));
-  on(n, '[data-region]', (_e, el) => openCampaign(el.dataset.region!));
+  on(n, '[data-region]', (_e, el) => openCampaign(el.dataset.region!, true));
+  if (scrollToList) requestAnimationFrame(() => n.querySelector('h3')?.scrollIntoView({ block: 'start' })); // the mission list sits below the map
   on(n, '[data-group]', (_e, el) => openCampaign(({ expedition: 'germany', peace: 'riviera' } as Record<string, string>)[el.dataset.group!] ?? 'france'));
   on(n, '[data-m]', (_e, el) => { audio.unlock(); audio.sfx('click'); openBriefing(el.dataset.m!); });
   on(n, '[data-a=back]', () => openHome());
