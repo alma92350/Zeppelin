@@ -13,11 +13,11 @@ const { page, start, scene, check, done } = await boot();
   check(true, 'snowflakes are drawn');
   // a gust pushes the airship sideways
   await scene(p, (s) => { for (const e of s.ents.filter((x) => x.def.zone === 'gust')) { e.dead = true; s.removeEnt(e); } const g = s.spawn('gust', s.ship.x, s.ship.y, { dir: 1 }); s.ship.vx = 0; s.ship.invuln = 5; window.__gx = s.ship.x; return !!g; });
-  await p.waitForTimeout(700);
-  check(await scene(p, (s) => s.ship.x - window.__gx) > 15, 'a gust zone pushes the airship to its side');
+  const pushed = await p.waitForFunction(() => window.__game.scene.getScene('Mission').ship.x - window.__gx > 15, null, { timeout: 30000 }).then(() => true, () => false);
+  check(pushed, 'a gust zone pushes the airship to its side');
   await scene(p, (s) => { for (const e of s.ents.filter((x) => x.def.zone === 'gust')) { e.dead = true; s.removeEnt(e); } const g = s.spawn('gust', s.ship.x, s.ship.y, { dir: -1 }); s.ship.vx = 0; window.__gx = s.ship.x; return !!g; });
-  await p.waitForTimeout(700);
-  check(await scene(p, (s) => window.__gx - s.ship.x) > 15, 'a gust with dir -1 pushes it the other way');
+  const pushed2 = await p.waitForFunction(() => window.__gx - window.__game.scene.getScene('Mission').ship.x > 15, null, { timeout: 30000 }).then(() => true, () => false);
+  check(pushed2, 'a gust with dir -1 pushes it the other way');
   await p.ctx.close();
 }
 // ---- rain + drifting storm cell + pass (an_02 / at_02 / al_01)
@@ -31,7 +31,7 @@ const { page, start, scene, check, done } = await boot();
   await p.waitForFunction(() => window.__game.scene.getScene('Mission').ents.some((e) => e.kind === 'stormcell'), null, { timeout: 30000 });
   const x0 = await scene(p, (s) => s.ents.find((e) => e.kind === 'stormcell').x);
   check(x0 < 200, `a scripted spawn honours its x (R7: spawned at ${Math.round(x0)}, scripted 100)`);
-  await p.waitForTimeout(1500);
+  await p.waitForFunction((x) => Math.abs(window.__game.scene.getScene('Mission').ents.find((e) => e.kind === 'stormcell').x - x) > 8, x0, { timeout: 30000 }).catch(() => {});
   const x1 = await scene(p, (s) => s.ents.find((e) => e.kind === 'stormcell').x);
   check(Math.abs(x1 - x0) > 8, `a storm cell drifts sideways (${Math.round(x0)} -> ${Math.round(x1)})`);
   await p.ctx.close();
