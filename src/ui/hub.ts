@@ -68,7 +68,7 @@ export function openCampaign(region = selRegion) {
     <div class="row" style="margin:4px 0">${(['world', 'expedition', 'peace'] as const).map((gp) => `<button class="small ${grp === gp ? 'primary' : ''}" data-group="${gp}">${gp === 'world' ? '🌍 ' + L('Monde', 'World') : gp === 'peace' ? '🕊️ ' + L('Vols paisibles', 'Peaceful flights') : '🚂 ' + L('Expédition Eurasie → Vladivostok', 'Eurasia Expedition → Vladivostok')}</button>`).join('')}</div>
     <div class="map ${grp}">${REGIONS.filter((rg) => (rg.group ?? 'world') === grp).map((rg) => `<button class="pin ${rg.id === region ? 'sel' : ''} ${regionUnlocked(rg.id) ? '' : 'lock'}" data-region="${rg.id}" style="left:${rg.mapPos.x * 100}%;top:${rg.mapPos.y * 100}%"><span>${PIN[rg.id] ?? '📍'}</span>${esc(bi(rg.name))}</button>`).join('')}</div>
     <h3>${esc(bi(r.name))} <span class="muted">— ${esc(bi(r.tag))}</span></h3>
-    ${regionUnlocked(region) ? '' : `<p class="muted">🔒 ${L('Terminez le boss de la région précédente pour débloquer.', 'Beat the previous region\'s boss to unlock.')}</p>`}
+    ${regionUnlocked(region) ? '' : unlockHint(r.requires!)}
     <div class="col">${list.length ? list.map((m) => missionCard(m)).join('') : `<p class="muted">${L('Bientôt disponible…', 'Coming soon…')}</p>`}
       ${freeCard(region, freeOk)}</div>
   </div></div>`));
@@ -76,6 +76,10 @@ export function openCampaign(region = selRegion) {
   on(n, '[data-group]', (_e, el) => openCampaign(({ expedition: 'germany', peace: 'riviera' } as Record<string, string>)[el.dataset.group!] ?? 'france'));
   on(n, '[data-m]', (_e, el) => { audio.unlock(); audio.sfx('click'); openBriefing(el.dataset.m!); });
   on(n, '[data-a=back]', () => openHome());
+}
+function unlockHint(req: string) {
+  const bm = missionById(BOSS_OF[req]); const rr = regionById(req);
+  return `<p class="muted">🔒 ${L('Pour débloquer cette région, terminez', 'To unlock this region, finish')} <b>${esc(bi(bm.title))}</b> (${esc(bi(rr.name))}${bm.boss ? L(' — boss', ' — boss') : ''}).</p><p><button class="small primary" data-region="${req}">${L('Aller à', 'Go to')} ${esc(bi(rr.name))}</button></p>`;
 }
 function missionCard(m: Mission) {
   const ok = missionUnlocked(m); const rec = save.missions[m.id];

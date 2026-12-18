@@ -39,4 +39,19 @@ const pins = (p) => p.evaluate(() => [...document.querySelectorAll('#ui .map .pi
   check(true, 'flying over a passenger boards them');
   await p.ctx.close();
 }
+// ---- locked world region names the boss to beat; beating it unlocks the next region
+{
+  const p = await page({ viewport: { width: 540, height: 960 } }, '?lang=en');
+  await p.waitForSelector('#ui button.primary', { timeout: 15000 }); await p.click('#ui button.primary');
+  await p.waitForSelector('#ui .map'); await p.click('#ui [data-region=alps]');
+  await p.waitForSelector('#ui .muted');
+  const txt = await p.evaluate(() => document.querySelector('#ui').innerText);
+  check(/To unlock this region, finish/.test(txt), 'a locked region explains which boss mission unlocks it');
+  await p.evaluate((k) => { const s = JSON.parse(localStorage.getItem(k) || 'null') || {}; s.missions = { fr_boss: { done: true, medal: 1 } }; localStorage.setItem(k, JSON.stringify(s)); }, KEY);
+  await p.reload(); await p.waitForFunction(() => window.__game?.scene.isActive('Menu'), null, { timeout: 30000 });
+  await p.waitForSelector('#ui button.primary'); await p.click('#ui button.primary'); await p.waitForSelector('#ui .map'); await p.click('#ui [data-region=alps]');
+  await p.waitForSelector('#ui .card');
+  check(await p.evaluate(() => !document.querySelector('#ui .map .pin[data-region=alps]').classList.contains('lock') && !!document.querySelector('#ui [data-m=al_01]:not([disabled])')), 'beating the France boss unlocks the Alps and their first mission');
+  await p.ctx.close();
+}
 done();
