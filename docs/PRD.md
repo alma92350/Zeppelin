@@ -541,6 +541,7 @@ CI (`.github/workflows/deploy.yml`) runs unit + build + all e2e before deploying
 | R4 | Burst within seconds of starting a mission | No safe start window | 3 s grace (no enemy fire, invulnerability); covered by the second-mission test |
 | R5 | Boss/boarding e2e timing flakes on slow CI runners | Fixed short waits | Tests poll with `waitForFunction` and 30 s timeouts |
 | R7 | Scripted single spawns ignored their `x` (villages, safe zones, rings landed at random positions) | `form` defaulted to `rand` when `n = 1` | `weather.mjs`: storm cell/gust placement; `runner.ts` honours numeric `x` |
+| R8 | Weakened pirates exploded on contact before they could be boarded | Ramming dealt 3 damage to any destructible foe | `gameplay.mjs`: *ramming a weakened pirate does not kill it*; boardable ships are bumped, never rammed |
 | R6 | Stale build served from cache | Static hosting cache | Build id shown on the Home screen |
 
 **Rule.** Every bug fixed from now on gets a regression test and a row in this table before it is merged.

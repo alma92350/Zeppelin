@@ -37,6 +37,16 @@ const { page, start, scene, check, done } = await boot();
   await p.ctx.close();
 }
 
+// ---- R8: touching a weakened pirate must not destroy it (it has to stay boardable) ----
+{
+  const p = await page({ viewport: { width: 540, height: 960 } }, '?lang=en');
+  await start(p, 'fr_01');
+  await scene(p, (s) => { s.ship.hull = 9999; s.ship.invuln = 0; const e = s.spawn('pirate', s.ship.x, s.ship.y, { persistent: true, life: 99 }); e.hp = 2; e.data.held = true; e.fireT = 99; window.__pid = e.id; });
+  await p.waitForTimeout(2500);
+  check(await scene(p, (s) => { const e = s.ents.find((x) => x.id === window.__pid); return !!e && !e.dead && e.hp === 2; }), 'ramming a weakened pirate does not kill it (R8)');
+  await p.ctx.close();
+}
+
 // ---- colour-blind markers ----
 {
   const p = await page();

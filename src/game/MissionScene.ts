@@ -477,7 +477,7 @@ export class MissionScene extends Phaser.Scene {
       if (e.def.ground && ship.layer !== 'low') continue;
       if (!ship.hits(e.x, e.y, e.def.r * 0.8)) continue;
       const ram = e.def.ram ?? (e.def.faction === 'foe' ? 14 : 8);
-      if (e.def.indestructible) {
+      if (e.def.indestructible || e.def.boardable) { // boardable ships are bumped, never rammed to death: you must be able to capture them
         if (ship.hurt(ram, false, false, { type: 'ram', who: e.def.name })) { const a = Math.atan2(ship.y - e.y, ship.x - e.x); ship.vx += Math.cos(a) * 260; ship.vy += Math.sin(a) * 260; }
       } else if (ship.hurt(ram, false, false, { type: 'ram', who: e.def.name })) { this.damageEnt(e, e.def.faction === 'foe' ? 3 : 99, 'ram'); }
     }
