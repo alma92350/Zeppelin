@@ -16,7 +16,7 @@ export function openHelp(back?: () => void) {
     <ul><li>${L('Volez sous un dirigeable-citerne (cône bleu) pour faire le plein en vol.', 'Fly under a tanker blimp (blue cone) to refuel in flight.')}</li>
     <li>${L('Les bombes ne touchent que le sol ; les tirs ne touchent que l\'air. Les missiles touchent les deux.', 'Bombs only hit the ground; guns only hit the air. Missiles hit both.')}</li>
     <li>${L('Évitez civils et espèces protégées pour décrocher les médailles d\'or.', 'Avoid civilians and protected species to earn gold medals.')}</li>
-    <li>${L('Trois altitudes (bas / moyen / haut) : les sommets et falaises sont en bas, les oiseaux et ballons au milieu, les orages et condors en haut. Au-dessus des nuages, vous survolez les sommets mais restez exposé aux orages.', 'Three altitudes (low / mid / high): peaks and cliffs are low, birds and balloons mid, storms and condors high. Above the clouds you clear peaks but meet storms.')}</li></ul>
+    <li>${L('Trois altitudes (bas / moyen / haut) : les sommets et falaises sont en bas, les oiseaux et ballons au milieu, les orages (éclairs !) frappent au milieu et en haut, seul le bas est à l\'abri. Au-dessus des nuages, vous survolez les sommets mais restez exposé aux orages.', 'Three altitudes (low / mid / high): peaks and cliffs are low, birds and balloons mid, thunderclouds zap you at mid and high — only the low lane is safe. Above the clouds you clear peaks but meet storms.')}</li></ul>
   </div></div>`));
   on(n, '[data-a=close]', () => { closeScreen(); back?.(); });
 }

@@ -57,7 +57,7 @@ import { TOD_ICON } from '../data/timeofday';
 const TOD_FR: Record<string, string> = { dawn: 'Aube', sunset: 'Coucher de soleil', dusk: 'Crépuscule', night: 'Nuit', day: 'Jour' };
 const TOD_EN: Record<string, string> = { dawn: 'Dawn', sunset: 'Sunset', dusk: 'Dusk', night: 'Night', day: 'Day' };
 let selRegion = 'france';
-const PIN: Record<string, string> = { france: '🗼', alps: '🏔️', atlantic: '🌊', andes: '🦙', canyon: '🏜️', germany: '🏰', poland: '🌾', russia: '⛪', siberia: '❄️', vladivostok: '⚓', riviera: '🏖️', tulips: '🌷', aegean: '🏝️' };
+const PIN: Record<string, string> = { france: '🗼', alps: '🏔️', atlantic: '🌊', andes: '🦙', canyon: '🏜️', germany: '🏰', poland: '🌾', russia: '⛪', siberia: '❄️', vladivostok: '⚓', riviera: '🏖️', tulips: '🌷', aegean: '🏝️', p_alps: '🚠', p_andes: '🦙', p_atlantic: '🐋', p_canyon: '🛶' };
 export function openCampaign(region = selRegion) {
   selRegion = region; const r = regionById(region); const grp = r.group ?? 'world';
   const list = missionsOfRegion(region);

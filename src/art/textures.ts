@@ -197,7 +197,7 @@ export function ensureGround(scene: Phaser.Scene, region: string) {
   const lights: { x: number; y: number }[] = GROUND_LIGHTS[region] = [];
   const lt = (x: number, y: number) => { lights.push({ x, y }); };
   mk(scene, key, S, S, (g) => {
-    switch (region) {
+    switch (region.replace(/^p_/, '')) { // peaceful editions of the world regions reuse their ground art
       case 'france': {
         g.fillStyle(0x7cc576).fillRect(0, 0, S, S);
         const fields = [0x8fd17f, 0xb8d96a, 0xe8d36a, 0x6fb86c, 0xc79ad8, 0xd9b38c, 0x9bd0a0];

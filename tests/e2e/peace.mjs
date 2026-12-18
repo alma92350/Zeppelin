@@ -14,7 +14,7 @@ const pins = (p) => p.evaluate(() => [...document.querySelectorAll('#ui .map .pi
   const p = await page({ viewport: { width: 540, height: 960 } }, '?lang=en');
   await openPeace(p);
   const ps = await pins(p);
-  check(ps.map((x) => x.id).join() === 'riviera,tulips,aegean', 'peaceful map lists the three regions in order');
+  check(ps.map((x) => x.id).join() === 'riviera,tulips,aegean,p_alps,p_andes,p_atlantic,p_canyon', 'peaceful map lists the seven regions in order');
   check(!ps[0].locked && ps[1].locked && ps[2].locked, 'the Riviera is open at once; Tulip Country and the Aegean are locked');
   check((await p.evaluate(() => document.querySelector('#ui').innerText)).includes('Coastal cruise'), 'the Riviera lists its missions');
   check((await p.evaluate(() => document.querySelector('#ui').innerText)).includes('🕊️'), 'peaceful missions are marked with a dove');

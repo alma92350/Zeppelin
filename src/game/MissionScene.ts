@@ -12,6 +12,7 @@ import { computeStats } from '../systems/stats';
 import { settings } from '../systems/settings';
 import { Lighting } from './lighting';
 import type { Tod } from '../data/types';
+import { freeTod, type FreePhase } from '../data/timeofday';
 import { Ship } from './Ship';
 import { AI } from './ai';
 import { spawnBoss } from './boss';
@@ -49,6 +50,9 @@ export class MissionScene extends Phaser.Scene {
   private craters: { spr: Phaser.GameObjects.Image; y: number; age: number }[] = [];
 
   distance = 0; scroll = SCROLL_BASE; windX = 0; private windTarget = 0;
+  ffPhase: FreePhase = 'war';
+  /** free flight: make sure the airship can drop supply crates */
+  grantSupplies(n: number) { const s = this.ship; if (!s.payloads.includes('supply')) s.payloads.push('supply'); s.supplies = Math.max(s.supplies, n); }
   weather = { type: 'clear', intensity: 0, target: 0 };
   corridor: { from: number; to: number; left: number; right: number }[] = [];
   grace = 0; paused = false; ended = false; won = false; private endTimer = 0; private winTimer = -1;
@@ -79,7 +83,7 @@ export class MissionScene extends Phaser.Scene {
     this.distance = 0; this.scroll = SCROLL_BASE; this.checkpoint = undefined; this.endTimer = 0; this.nextCloud = 0; this.alarmT = 0; this.threat = 0; this.refuelT = 0; this.lightningT = 8;
     this.boardTarget = null; this.boarding = false; this.fpsT = 0; this.corridor = [];
     this.mstate = newMState(); this.windX = 0; this.windTarget = (r.baseWind ?? 0) * 0.4;
-    this.weather = { type: 'clear', intensity: 0, target: 0 }; this.corridor = [];
+    this.weather = { type: 'clear', intensity: 0, target: 0 }; this.corridor = []; this.ffPhase = 'war';
     this.assist = this.deaths >= 3 ? 0.8 : 1;
     this.difficulty = { casual: 0.75, standard: 1, ace: 1.3 }[settings.difficulty];
     this.setupQuality();
@@ -145,6 +149,7 @@ export class MissionScene extends Phaser.Scene {
 
   /** Time of day in force at a given distance: mission start value, then any scripted 'tod' events passed. */
   private todAt(dist: number): Tod {
+    if (this.mission.endless) return freeTod(dist);
     let tod: Tod = this.mission.tod ?? (this.mission.night ? 'night' : 'day');
     for (const ev of this.mission.script) if (ev.do === 'tod' && ev.at <= dist && ev.type) tod = ev.type as Tod;
     return tod;
@@ -248,7 +253,7 @@ export class MissionScene extends Phaser.Scene {
   /** Ground impact of a bomb: shockwave, dust, flying debris and a lasting crater (water splash at sea). */
   private bombBlast(x: number, y: number) {
     const onLake = this.ents.some((e) => !e.dead && e.def.zone === 'lake' && Math.hypot(e.x - x, e.y - y) < e.def.r);
-    const sea = this.region.id === 'atlantic' || onLake;
+    const sea = this.region.id.replace(/^p_/, '') === 'atlantic' || onLake;
     const wave = this.add.circle(x, y, 14, 0xffffff, 0).setStrokeStyle(4, sea ? 0xcdeaff : 0xfff2c8, 0.9).setDepth(14);
     this.tweens.add({ targets: wave, scale: 6, alpha: 0, duration: 420, ease: 'Cubic.out', onComplete: () => wave.destroy() });
     const flash = this.add.circle(x, y, 30, 0xffffff, 0.9).setDepth(14);
@@ -584,9 +589,9 @@ export class MissionScene extends Phaser.Scene {
         } break;
         case 'gust': if (dist < e.def.r + 20) { ship.x = Phaser.Math.Clamp(ship.x + (e.data.dir ?? 1) * 170 * dt, 30, GAME_W - 30); if (!e.data.sfx || e.t - e.data.sfx > 2) { e.data.sfx = e.t; audio.sfx('splash'); } } e.spr.setFlipX((e.data.dir ?? 1) < 0); break;
         case 'lake': if (ship.maxWater > 0 && dist < e.def.r + 20 && ship.water < ship.maxWater) { e.data.wt = (e.data.wt ?? 0) + dt; if (e.data.wt > 0.4) { e.data.wt = 0; ship.water++; audio.sfx('splash'); this.popup('💧', ship.x, ship.y - 40, '#9ad7ff'); } } break;
-        case 'storm': if (dist < e.def.r * 0.85 && ship.layer === 'high') {
-          inStormFlag = true; e.data.lt = (e.data.lt ?? 1.2) - dt;
-          if (e.data.lt <= 0) { e.data.lt = 1.6 + Math.random(); this.lightning(); if (ship.hurt(9, false, false, { type: 'lightning' })) this.popup('⚡', ship.x, ship.y - 50, '#ffe97a', 30); }
+        case 'storm': if (dist < e.def.r * 0.85 && ship.layer !== 'low') { // thunderclouds reach the mid and high lanes; only the low lane is safe beneath them
+          inStormFlag = true; e.data.lt = (e.data.lt ?? 0.8) - dt;
+          if (e.data.lt <= 0) { e.data.lt = 1.1 + Math.random() * 0.8; this.lightning(); if (ship.hurt(ship.layer === 'high' ? 12 : 9, false, false, { type: 'lightning' })) this.popup('⚡', ship.x, ship.y - 50, '#ffe97a', 30); }
         } break;
       }
     }
@@ -676,7 +681,7 @@ export class MissionScene extends Phaser.Scene {
     if (rainy) { this.tintRect.setFillStyle(0x2a3a58, 1).setAlpha(0.18 * w.intensity); }
     else if (snowy) { this.tintRect.setFillStyle(0xeaf3ff, 1).setAlpha(0.14 * w.intensity); }
     else
-    if (storm) { this.tintRect.setFillStyle(0x1a2238, 1).setAlpha(0.3 * w.intensity); this.lightningT -= dt; if (this.lightningT <= 0) { this.lightningT = 5 + Math.random() * 6; this.lightning(); if (sh.layer === 'high' && Math.random() < 0.25) sh.hurt(8, false, false, { type: 'lightning' }); } }
+    if (storm) { this.tintRect.setFillStyle(0x1a2238, 1).setAlpha(0.3 * w.intensity); this.lightningT -= dt; if (this.lightningT <= 0) { this.lightningT = 5 + Math.random() * 6; this.lightning(); if (sh.layer !== 'low' && Math.random() < 0.25) sh.hurt(8, false, false, { type: 'lightning' }); } }
     else this.tintRect.setFillStyle(this.region.tint ?? 0xffffff, 1).setAlpha(this.region.tintAlpha ?? 0);
   }
   private spawnCloud(initial = false) {

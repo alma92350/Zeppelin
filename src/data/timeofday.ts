@@ -27,6 +27,8 @@ export const TOD_PLAN: Record<string, { start: Tod; then?: [number, Tod][] }> = 
   // Peaceful flights
   rv_01: { start: 'dawn' }, rv_03: { start: 'sunset' }, rv_04: { start: 'night' }, tu_01: { start: 'dawn' }, tu_03: { start: 'dawn' }, tu_04: { start: 'sunset' },
   ae_01: { start: 'dawn' }, ae_03: { start: 'dusk' }, ae_04: { start: 'sunset', then: [[5500, 'dusk']] },
+  pa_01: { start: 'dawn' }, pa_03: { start: 'sunset' }, pa_04: { start: 'dusk' }, pn_01: { start: 'dawn' }, pn_03: { start: 'sunset' }, pn_04: { start: 'night' },
+  pt_01: { start: 'dawn' }, pt_03: { start: 'dusk' }, pt_04: { start: 'sunset', then: [[5000, 'dusk']] }, pc_01: { start: 'sunset' }, pc_02: { start: 'dawn' }, pc_04: { start: 'dusk' },
   // Vladivostok
   vl_01: { start: 'dawn' }, vl_02: { start: 'sunset', then: [[4500, 'dusk']] }, vl_03: { start: 'night' }, vl_boss: { start: 'sunset', then: [[2300, 'dusk'], [4000, 'night']] },
 };
@@ -37,3 +39,13 @@ export function withTimeOfDay(m: Mission): Mission {
   const p = TOD_PLAN[m.id]; if (!p) return m;
   return { ...m, tod: p.start, script: [...m.script, ...(p.then ?? []).map(([at, type]) => ({ at, do: 'tod' as const, type }))].sort((a, b) => a.at - b.at) };
 }
+
+/** Free flight: the sky and the job change every leg — war, peace, humanitarian, cargo — while the day turns. */
+export type FreePhase = 'war' | 'peace' | 'humanitarian' | 'cargo';
+export const FREE_LEG = 2400;
+export const FREE_PHASES: FreePhase[] = ['war', 'peace', 'humanitarian', 'cargo'];
+export const FREE_TODS: Tod[] = ['day', 'sunset', 'dusk', 'night', 'dawn'];
+export const FREE_ICON: Record<FreePhase, string> = { war: '⚔️', peace: '🕊️', humanitarian: '📦', cargo: '🧳' };
+export const freeLeg = (d: number) => Math.max(0, Math.floor(d / FREE_LEG));
+export const freePhase = (d: number): FreePhase => FREE_PHASES[freeLeg(d) % FREE_PHASES.length];
+export const freeTod = (d: number): Tod => FREE_TODS[freeLeg(d) % FREE_TODS.length];

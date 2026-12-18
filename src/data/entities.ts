@@ -55,11 +55,11 @@ export const KINDS: Record<string, KindDef> = {
   mesa: { tex: 'mesa', hp: 999, r: 58, faction: 'neutral', layer: 'low', ground: true, ai: 'static', speed: 0, stars: 0, xp: 0, ram: 40, indestructible: true, noShadow: true, name: { fr: 'Butte', en: 'Mesa' } },
   iceberg: { tex: 'iceberg', hp: 999, r: 52, faction: 'neutral', layer: 'low', ground: true, ai: 'static', speed: 0, stars: 0, xp: 0, ram: 30, indestructible: true, noShadow: true, name: { fr: 'Iceberg', en: 'Iceberg' } },
   island: { tex: 'island', hp: 999, r: 0, faction: 'neutral', layer: 'low', ground: true, ai: 'static', speed: 0, stars: 0, xp: 0, indestructible: true, noShadow: true, decor: true },
-  storm: { tex: 'storm', hp: 999, r: 95, faction: 'neutral', layer: 'high', ai: 'stormcloud', speed: 20, stars: 0, xp: 0, indestructible: true, noShadow: true, zone: 'storm', name: { fr: 'Orage', en: 'Storm' } },
+  storm: { tex: 'storm', hp: 999, r: 95, faction: 'neutral', layer: 'both', ai: 'stormcloud', speed: 20, stars: 0, xp: 0, indestructible: true, noShadow: true, zone: 'storm', name: { fr: 'Orage', en: 'Storm' } },
   fogpuff: { tex: 'fogpuff', hp: 999, r: 0, faction: 'neutral', layer: 'both', ai: 'drift', speed: 15, stars: 0, xp: 0, indestructible: true, noShadow: true, decor: true, zone: 'fog' },
   dust: { tex: 'dust', hp: 999, r: 0, faction: 'neutral', layer: 'both', ai: 'drift', speed: 40, stars: 0, xp: 0, indestructible: true, noShadow: true, decor: true, zone: 'dust' },
   gust: { tex: 'gust', hp: 999, r: 80, faction: 'neutral', layer: 'both', ground: true, ai: 'static', speed: 0, stars: 0, xp: 0, indestructible: true, noShadow: true, decor: true, zone: 'gust', name: { fr: 'Rafale', en: 'Gust' } },
-  stormcell: { tex: 'storm', hp: 999, r: 85, faction: 'neutral', layer: 'high', ai: 'cell', speed: 26, stars: 0, xp: 0, indestructible: true, noShadow: true, zone: 'storm', name: { fr: 'Cellule orageuse', en: 'Storm cell' } },
+  stormcell: { tex: 'storm', hp: 999, r: 85, faction: 'neutral', layer: 'both', ai: 'cell', speed: 26, stars: 0, xp: 0, indestructible: true, noShadow: true, zone: 'storm', name: { fr: 'Cellule orageuse', en: 'Storm cell' } },
   thermal: { tex: 'thermal', hp: 999, r: 60, faction: 'neutral', layer: 'both', ground: true, ai: 'static', speed: 0, stars: 0, xp: 0, indestructible: true, noShadow: true, decor: true, zone: 'thermal' },
   // ---- mission zones & objects ----
   village: { tex: 'village', hp: 999, r: 60, faction: 'friend', layer: 'both', ground: true, ai: 'static', speed: 0, stars: 0, xp: 0, indestructible: true, noShadow: true, zone: 'village', decor: true, name: { fr: 'Village', en: 'Village' } },

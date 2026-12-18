@@ -70,5 +70,14 @@ export const REGIONS: Region[] = [
     song: 'aegean', ambient: 'sea', baseWind: 14, tint: 0xfff2d8, tintAlpha: 0.05, mapPos: { x: 0.78, y: 0.6 },
     freeFlight: [{ kind: 'gull', w: 6 }, { kind: 'eagle', w: 2 }, { kind: 'storm', w: 1, from: 1500 }, { kind: 'balloon', w: 2 }],
   },
+  ...([
+    ['p_alps', 'aegean', 'Alpes paisibles', 'Peaceful Alps', 'Glaciers, chalets et télécabines', 'Glaciers, chalets and gondolas', 'alps', 'wind', 0xe6f0f7, 0x8d97a8, 0.15, 0.3, ['eagle', 'peak', 'balloon', 'wballoon']],
+    ['p_andes', 'p_alps', 'Andes paisibles', 'Peaceful Andes', 'Lacs turquoise, terrasses incas et lamas', 'Turquoise lakes, Inca terraces and llamas', 'andes', 'wind', 0xc98a55, 0x2ab5b0, 0.45, 0.8, ['condor', 'peak', 'balloon', 'thermal']],
+    ['p_atlantic', 'p_andes', 'Atlantique paisible', 'Peaceful Atlantic', 'Baleines, phares et paquebots', 'Whales, lighthouses and liners', 'atlantic', 'sea', 0x1f6fb5, 0xcdeaff, 0.3, 0.55, ['gull', 'iceberg', 'balloon', 'whale']],
+    ['p_canyon', 'p_atlantic', 'Canyon paisible', 'Peaceful Canyon', 'Buttes rouges, ranchs et rafting', 'Red buttes, ranches and rafting', 'canyon', 'wind', 0xd9783f, 0x2f8f96, 0.1, 0.3, ['eagle', 'mesa', 'balloon', 'thermal']],
+  ] as const).map(([id, requires, fr, en, tfr, ten, song, ambient, c1, c2, mx, my, kinds]): Region => ({
+    id, group: 'peace', requires, name: { fr, en }, tag: { fr: tfr, en: ten }, colors: [c1, c2], song, ambient, baseWind: 8, tint: 0xfff0d0, tintAlpha: 0.04,
+    mapPos: { x: mx + (id === 'p_atlantic' ? 0.2 : id === 'p_canyon' ? 0.5 : id === 'p_andes' ? 0.15 : 0.35), y: my }, freeFlight: kinds.map((kind, i) => ({ kind, w: 4 - i })),
+  })),
 ];
 export const regionById = (id: string) => REGIONS.find((r) => r.id === id) ?? REGIONS[0];

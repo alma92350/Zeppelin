@@ -89,7 +89,7 @@ Standard Gamepad API mapping — nice-to-have for desktop.
 ### 4.1 Camera & movement
 - Top-down view, ship points **up**, world scrolls **down**. Scroll speed = ship throttle × region wind.
 - The ship moves freely within the viewport with **inertia** (heavier hull = more drift). Wind zones push the ship sideways (visible streaks + HUD arrow).
-- **Altitude layers (light 2.5D):** *Low* (ground-hugging, hits mountains/canyon walls), *Mid*, *High* (above clouds, thin air). Changing altitude is a short transition (button/key) that scales sprites slightly and changes which hazards/enemies can hit you. Used heavily in the Alps/Andes (peaks) and Atlantic (storm ceilings). **Implemented:** three bands (▲/▼ or R/F, one step at a time); sprites grow slightly with height; birds/balloons live at *mid*, peaks/icebergs at *low*, storms/condors at *high*; entities of another band are faded and cannot hit you; two cloud decks (a high deck drawn above you when low, beneath you when high); shadows lengthen with altitude.
+- **Altitude layers (light 2.5D):** *Low* (ground-hugging, hits mountains/canyon walls), *Mid*, *High* (above clouds, thin air). Changing altitude is a short transition (button/key) that scales sprites slightly and changes which hazards/enemies can hit you. Used heavily in the Alps/Andes (peaks) and Atlantic (storm ceilings). **Implemented:** three bands (▲/▼ or R/F, one step at a time); sprites grow slightly with height; birds/balloons live at *mid*, peaks/icebergs at *low*, condors at *high*; **storm clouds strike with lightning at the mid and high lanes (only low is safe)**; entities of another band are faded and cannot hit you; two cloud decks (a high deck drawn above you when low, beneath you when high); shadows lengthen with altitude.
 
 ### 4.2 Vital resources (HUD)
 
@@ -515,9 +515,15 @@ Each mission has a start time (`dawn`, `day`, `sunset`, `dusk`, `night`) and can
 
 A third campaign tab, **🕊️ Peaceful flights**, with three regions — **Riviera → Tulip Country → Aegean Islands** — of four missions each. No enemy appears (only birds, balloons, wind, fog and the odd storm); mission cards carry a dove. Mission types: **sightseeing** (hover over vistas, fly through rings, fireworks finale at night), **passenger transport** (board people on beaches/quays, shuttle them to a welcome pad; two seats), **cargo delivery** (crate drops on villages with crosswinds). The Riviera is open from the start; each region's finale unlocks the next. Medals reward a clean hull, speed and not harming rare birds. Data: `src/data/missions_peace.ts`; tests: `peace.mjs` and the *peaceful regions* unit test (no foe kinds in any script or free-flight table).
 
+**Peaceful editions of the world regions:** four more peaceful regions follow the Aegean — **Peaceful Alps** (🚠 gondola skiers, cheese runs), **Peaceful Andes** (turquoise lakes, pilgrims, Cuzco market), **Peaceful Atlantic** (whale cruise, liner shuttle, lighthouse mail) and **Peaceful Canyon** (red cliffs, hiker shuttle, ranch supplies) — four missions each, reusing the world regions' ground art and music, each ending in a ring-and-panorama finale.
+
 ### Weather & terrain pack (implemented)
 
 `src/data/weatherpack.ts` layers extra events onto existing missions: **rain** and **snow** weather (precipitation, tint), **gust zones** (`gust`, `opts.dir` ±1 pushes the airship sideways), **drifting storm cells** (`stormcell`, lightning at the high layer, moves laterally), and **mountain-pass corridors** (Alps recon, Andes vaccine run) using the canyon wall system. Tests: `weather.mjs`.
+
+### Free flight cycle (implemented)
+
+Free flight is divided into 2,400 px legs that rotate **⚔️ war → 🕊️ peace → 📦 humanitarian → 🧳 cargo**, while the time of day advances every leg (day → sunset → dusk → night → dawn, ~6 s transitions); the two cycles are coprime-length (4 vs 5) so combinations vary. War legs use the region's enemy mix; peace legs keep only neutral hazards plus sightseeing points and rings; humanitarian legs hand you crates and spawn villages/huts to supply; cargo legs spawn passengers and a green drop pad. A toast announces each leg and the HUD shows the current icon. Tests: `freeflight.mjs`.
 
 ## 18. Test strategy and regression catalogue
 

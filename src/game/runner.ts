@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GAME_H, GAME_W } from '../core/constants';
 import { KINDS } from '../data/entities';
 import { regionById } from '../data/regions';
+import { FREE_ICON, FREE_LEG, freeLeg, freePhase, freeTod } from '../data/timeofday';
 import type { Mission, Objective, ScriptEvent } from '../data/types';
 import { audio } from '../systems/audio';
 import { t, tt } from '../i18n';
@@ -70,7 +71,7 @@ export function evaluateResult(s: MissionScene, success: boolean, reason: string
 }
 
 export class Runner {
-  private events: ScriptEvent[]; private idx = 0; private ffNext = 0;
+  private events: ScriptEvent[]; private idx = 0; private ffNext = 0; private ffLeg = -1; private ffDone = new Set<string>();
   constructor(private s: MissionScene, private m: Mission) {
     this.events = [...m.script].sort((a, b) => a.at - b.at);
   }
@@ -78,7 +79,7 @@ export class Runner {
   /** Skip past events (restart at checkpoint) but replay stateful ones. */
   start(dist: number) {
     for (const ev of this.events) if (ev.do === 'corridor') this.s.corridor.push({ from: ev.at, to: ev.to ?? ev.at + 1000, left: ev.left ?? 120, right: ev.right ?? 120 });
-    this.ffNext = dist + 400;
+    this.ffNext = dist + 400; this.ffLeg = freeLeg(dist) - 1;
     while (this.idx < this.events.length && this.events[this.idx].at <= dist) {
       const ev = this.events[this.idx++];
       if (ev.do === 'weather' || ev.do === 'wind' || ev.do === 'music') this.exec(ev);
@@ -92,18 +93,45 @@ export class Runner {
   }
 
   private freeFlight(d: number) {
+    const s = this.s; const leg = freeLeg(d); const phase = freePhase(d); const local = d - leg * FREE_LEG;
+    if (leg !== this.ffLeg) { // a new leg: the day turns, the job changes
+      this.ffLeg = leg; this.ffDone.clear(); s.ffPhase = phase;
+      if (leg > 0) s.setTod(freeTod(d));
+      const msg = {
+        war: ['Zone hostile : à vous de jouer !', 'Hostile zone — here we go!'], peace: ['Ciel calme : profitez du paysage.', 'Calm skies — enjoy the view.'],
+        humanitarian: ['Livraison humanitaire : larguez les caisses (B) sur les villages.', 'Humanitarian run: drop crates (B) on the villages.'],
+        cargo: ['Transport : embarquez les passagers et déposez-les sur la zone verte.', 'Transport: pick up passengers and drop them on the green pad.'],
+      }[phase];
+      s.toast(FREE_ICON[phase], tt({ fr: msg[0], en: msg[1] }));
+      if (phase === 'humanitarian') s.grantSupplies(10);
+    }
+    const once = (key: string, at: number, fn: () => void) => { if (local >= at && !this.ffDone.has(key)) { this.ffDone.add(key); fn(); } };
+    if (phase === 'humanitarian') {
+      for (const at of [300, 900, 1500, 2000]) once('v' + at, at, () => this.spawn({ at: d, do: 'spawn', kind: Math.random() < 0.5 ? 'village' : 'hut', x: 'rand', opts: { need: 2 } }));
+    } else if (phase === 'cargo') {
+      for (const [k, at] of [[0, 200], [1, 1000]] as const) {
+        once('p' + k, at, () => { this.spawn({ at: d, do: 'spawn', kind: 'person', x: 'rand' }); this.spawn({ at: d, do: 'spawn', kind: 'person', x: 'rand', y: -150 }); });
+        once('s' + k, at + 650, () => this.spawn({ at: d, do: 'spawn', kind: 'safe', x: 270 }));
+      }
+    } else if (phase === 'peace') {
+      for (const at of [300, 1000, 1700]) once('r' + at, at, () => { this.spawn({ at: d, do: 'spawn', kind: Math.random() < 0.5 ? 'poi' : 'ring', x: 'rand' }); });
+    }
     if (d < this.ffNext) return;
     const r = regionById(this.m.region);
     const ramp = Math.min(1, d / 14000);
-    this.ffNext = d + 620 - 340 * ramp;
-    const pool = r.freeFlight.filter((k) => (k.from ?? 0) <= d);
+    const war = phase === 'war';
+    this.ffNext = d + (war ? 620 - 340 * ramp : 900);
+    let pool = r.freeFlight.filter((k) => (k.from ?? 0) <= d && (war || KINDS[k.kind].faction !== 'foe'));
+    if (!pool.length) pool = [{ kind: 'goose', w: 1 }, { kind: 'balloon', w: 1 }];
+    // non-war legs carry a few mild hazards only (weaker birds, hot-air balloons, drifting storms); humanitarian legs keep some pressure
+    if (phase === 'humanitarian' && Math.random() < 0.3) pool = r.freeFlight.filter((k) => (k.from ?? 0) <= d);
     const total = pool.reduce((a, k) => a + k.w, 0); let pick = Math.random() * total; let kind = pool[0].kind;
     for (const k of pool) { pick -= k.w; if (pick <= 0) { kind = k.kind; break; } }
     const def = KINDS[kind];
     const n = def.big || def.ground ? 1 : 1 + Math.floor(Math.random() * (1 + ramp * 3));
-    this.spawn({ at: d, do: 'spawn', kind, n, x: 'rand', form: def.ai === 'flock' ? 'rand' : 'line' });
+    this.spawn({ at: d, do: 'spawn', kind, n: war ? n : 1, x: 'rand', form: def.ai === 'flock' ? 'rand' : 'line' });
     if (Math.floor(d / 2600) !== Math.floor((d - 400) / 2600)) { this.s.spawnPickup('fuelcan', 100 + Math.random() * 340, -40); }
-    if (Math.random() < 0.22) this.pickups({ at: d, do: 'pickup', kind: Math.random() < 0.2 ? 'star25' : 'star5', x: 'rand', n: 1 });
+    if (Math.random() < (war ? 0.22 : 0.4)) this.pickups({ at: d, do: 'pickup', kind: Math.random() < 0.2 ? 'star25' : 'star5', x: 'rand', n: 1 });
     if (Math.random() < 0.06) this.pickups({ at: d, do: 'pickup', kind: Math.random() < 0.5 ? 'repair' : 'ammo', x: 'rand', n: 1 });
     if (Math.floor(d / 5200) !== Math.floor((d - 620) / 5200)) this.s.spawn('tanker', 270, -140, { life: 40 });
     if (Math.floor(d / 3000) !== Math.floor((d - 620) / 3000)) this.s.setCheckpoint();

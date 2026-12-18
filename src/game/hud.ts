@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { FREE_ICON } from '../data/timeofday';
 import { GAME_H, GAME_W } from '../core/constants';
 import { KINDS } from '../data/entities';
 import { t, tt } from '../i18n';
@@ -97,7 +98,7 @@ export class Hud {
       g.fillStyle(0x0b2a4a, 0.7).fillRoundedRect(GAME_W / 2 - 90, 6, 180, 8, 4); g.fillStyle(0xffe9a8, 1).fillRoundedRect(GAME_W / 2 - 89, 7, 178 * pr, 6, 3);
       g.fillStyle(0xffffff, 1).fillCircle(GAME_W / 2 - 89 + 178 * pr, 10, 5);
       this.txt.prog.setText('');
-    } else this.txt.prog.setText(`${Math.round(s.distance / 10)} m`).setY(4);
+    } else this.txt.prog.setText(`${FREE_ICON[s.ffPhase]} ${Math.round(s.distance / 10)} m`).setY(4);
     // stars + multiplier
     const mult = s.multiplier();
     this.txt.stars.setText(`⭐ ${s.mstate.stars}${mult > 1 ? `  ×${mult.toFixed(2).replace(/0$/, '')}` : ''}`);

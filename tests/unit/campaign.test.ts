@@ -29,7 +29,7 @@ describe('campaign data', () => {
   });
   it('peaceful regions: a finale mission, no enemies, three of them', () => {
     const peace = REGIONS.filter((r) => r.group === 'peace');
-    expect(peace.map((r) => r.id)).toEqual(['riviera', 'tulips', 'aegean']);
+    expect(peace.map((r) => r.id)).toEqual(['riviera', 'tulips', 'aegean', 'p_alps', 'p_andes', 'p_atlantic', 'p_canyon']);
     for (const r of peace) {
       const fin = MISSIONS.find((m) => m.id === BOSS_OF[r.id])!;
       expect(fin.region).toBe(r.id);

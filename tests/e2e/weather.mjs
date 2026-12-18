@@ -46,4 +46,16 @@ const { page, start, scene, check, done } = await boot();
   check(w.l > 60 && w.r > 60, `the pass is narrow (walls ${Math.round(w.l)} / ${Math.round(w.r)} px)`);
   await p.ctx.close();
 }
+// ---- lightning: a storm cloud damages the airship at the mid and high lanes, but not at the low lane
+{
+  const p = await page({ viewport: { width: 540, height: 960 } }, '?lang=en');
+  await start(p, 'fr_01');
+  await scene(p, (s) => { s.ship.hull = 1000; s.ship.stats.maxHull = 1000; s.grace = 0; s.ship.invuln = 0; s.spawn('storm', s.ship.x, s.ship.y, { persistent: true, life: 999 }); s.ship.alt = 1; s.ship.altTarget = 1; });
+  const hit = await p.waitForFunction(() => window.__game.scene.getScene('Mission').ship.hull < 1000, null, { timeout: 30000 }).then(() => true, () => false);
+  check(hit, 'lightning damages the airship inside a storm cloud at the mid lane');
+  await scene(p, (s) => { s.ship.alt = 0; s.ship.altTarget = 0; s.ship.hull = 1000; s.ship.invuln = 0; for (const e of s.ents) if (e.def.zone === 'storm') { e.x = s.ship.x; e.y = s.ship.y; e.data.lt = 0.1; } });
+  await p.waitForTimeout(4000);
+  check(await scene(p, (s) => s.ship.hull) === 1000, 'the low lane is safe beneath the storm cloud');
+  await p.ctx.close();
+}
 done();
