@@ -50,6 +50,7 @@ export const AI: Record<string, AiFn> = {
   static() { /* ground objects: scrolled by world */ },
   boss: bossAI,
   convoy(e) { e.vy = -e.def.speed; },
+  cell(e) { e.vy = e.def.speed; const v = (e.data.vx ?? 45) as number; if (e.x < 70) e.data.vx = Math.abs(v); else if (e.x > 470) e.data.vx = -Math.abs(v); else if (e.data.vx === undefined) e.data.vx = v * (e.x < 270 ? 1 : -1); e.vx = e.data.vx; },
   stormcloud(e) { e.vy = e.def.speed; e.vx = Math.sin(e.t * 0.2 + e.id) * 14; },
   ally(e, dt, s) {
     const p = s.ship; const d = e.data;

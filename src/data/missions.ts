@@ -5,7 +5,8 @@ import { RIVIERA, TULIPS, AEGEAN } from './missions_peace';
 import { GERMANY, POLAND, RUSSIA, SIBERIA, VLADIVOSTOK } from './missions_eurasia';
 
 import { withTimeOfDay } from './timeofday';
-export const MISSIONS: Mission[] = [...FRANCE, ...ALPS, ...ATLANTIC, ...ANDES, ...CANYON, ...GERMANY, ...POLAND, ...RUSSIA, ...SIBERIA, ...VLADIVOSTOK, ...RIVIERA, ...TULIPS, ...AEGEAN].map(withTimeOfDay);
+import { withWeather } from './weatherpack';
+export const MISSIONS: Mission[] = [...FRANCE, ...ALPS, ...ATLANTIC, ...ANDES, ...CANYON, ...GERMANY, ...POLAND, ...RUSSIA, ...SIBERIA, ...VLADIVOSTOK, ...RIVIERA, ...TULIPS, ...AEGEAN].map(withTimeOfDay).map(withWeather);
 export const missionById = (id: string): Mission => MISSIONS.find((m) => m.id === id) ?? (id.endsWith('_free') ? freeFlight(id.replace('_free', '')) : MISSIONS[0]);
 export const missionsOfRegion = (r: string) => MISSIONS.filter((m) => m.region === r).sort((a, b) => a.order - b.order);
 

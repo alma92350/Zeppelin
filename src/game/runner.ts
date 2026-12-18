@@ -142,7 +142,7 @@ export class Runner {
 
   private spawn(ev: ScriptEvent) {
     const s = this.s; const kind = ev.kind!; const def = KINDS[kind]; if (!def) { console.warn('unknown kind', kind); return; }
-    const n = ev.n ?? 1; const form = ev.form ?? (n > 1 ? 'line' : 'rand'); const dx = ev.dx ?? (def.big ? 140 : 70); const dy = ev.dy ?? 80;
+    const n = ev.n ?? 1; const form = ev.form ?? (n > 1 || typeof ev.x === 'number' ? 'line' : 'rand'); const dx = ev.dx ?? (def.big ? 140 : 70); const dy = ev.dy ?? 80;
     const bx = this.baseX(ev.x ?? 'rand');
     for (let i = 0; i < n; i++) {
       const o = { ...(ev.opts ?? {}) } as Record<string, any>;

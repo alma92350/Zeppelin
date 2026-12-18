@@ -582,6 +582,7 @@ export class MissionScene extends Phaser.Scene {
           e.data.py = e.y;
           if (crossed) { e.data.done = true; if (Math.abs(e.x - ship.x) < 78) { ms.ringsHit++; e.spr.setTint(0x7dffb0); this.addStars(5, e.x, e.y); audio.sfx('pickup', ms.ringsHit); } else { ms.ringsMiss++; e.spr.setTint(0xff6a6a); } }
         } break;
+        case 'gust': if (dist < e.def.r + 20) { ship.x = Phaser.Math.Clamp(ship.x + (e.data.dir ?? 1) * 170 * dt, 30, GAME_W - 30); if (!e.data.sfx || e.t - e.data.sfx > 2) { e.data.sfx = e.t; audio.sfx('splash'); } } e.spr.setFlipX((e.data.dir ?? 1) < 0); break;
         case 'lake': if (ship.maxWater > 0 && dist < e.def.r + 20 && ship.water < ship.maxWater) { e.data.wt = (e.data.wt ?? 0) + dt; if (e.data.wt > 0.4) { e.data.wt = 0; ship.water++; audio.sfx('splash'); this.popup('💧', ship.x, ship.y - 40, '#9ad7ff'); } } break;
         case 'storm': if (dist < e.def.r * 0.85 && ship.layer === 'high') {
           inStormFlag = true; e.data.lt = (e.data.lt ?? 1.2) - dt;
@@ -662,10 +663,19 @@ export class MissionScene extends Phaser.Scene {
     this.overlay.setFillStyle(w.type === 'dust' ? 0xd9a05a : 0xdfe8ee, 1).setAlpha(fogA);
     // storm rain + lightning
     const storm = w.type === 'storm' && w.intensity > 0.05;
-    this.rain.forEach((r) => {
-      r.setVisible(storm && this.quality > 0.5);
-      if (storm) { r.y += 900 * dt; r.x -= 120 * dt; if (r.y > GAME_H) { r.y = -Math.random() * 100; r.x = Math.random() * (GAME_W + 100); } }
+    const rainy = w.type === 'rain' && w.intensity > 0.05, snowy = w.type === 'snow' && w.intensity > 0.05;
+    this.rain.forEach((r, i) => {
+      const on = (storm || rainy || snowy) && this.quality > 0.5 && (!snowy || i % 2 === 0);
+      r.setVisible(on);
+      if (!on) return;
+      if (snowy) { // big slow flakes, drifting with the wind
+        r.setSize(4, 4).setFillStyle(0xffffff, 0.85); r.y += 120 * dt; r.x += Math.sin(r.y * 0.03 + i) * 30 * dt + this.windX * 0.4 * dt;
+      } else { r.setSize(2, rainy ? 26 : 22).setFillStyle(rainy ? 0xa8d0ff : 0xcfe6ff, rainy ? 0.6 : 0.5); r.y += (rainy ? 1000 : 900) * dt; r.x -= (rainy ? 40 : 120) * dt; }
+      if (r.y > GAME_H) { r.y = -Math.random() * 100; r.x = Math.random() * (GAME_W + 100); }
     });
+    if (rainy) { this.tintRect.setFillStyle(0x2a3a58, 1).setAlpha(0.18 * w.intensity); }
+    else if (snowy) { this.tintRect.setFillStyle(0xeaf3ff, 1).setAlpha(0.14 * w.intensity); }
+    else
     if (storm) { this.tintRect.setFillStyle(0x1a2238, 1).setAlpha(0.3 * w.intensity); this.lightningT -= dt; if (this.lightningT <= 0) { this.lightningT = 5 + Math.random() * 6; this.lightning(); if (sh.layer === 'high' && Math.random() < 0.25) sh.hurt(8, false, false, { type: 'lightning' }); } }
     else this.tintRect.setFillStyle(this.region.tint ?? 0xffffff, 1).setAlpha(this.region.tintAlpha ?? 0);
   }

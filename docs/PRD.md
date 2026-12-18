@@ -515,6 +515,10 @@ Each mission has a start time (`dawn`, `day`, `sunset`, `dusk`, `night`) and can
 
 A third campaign tab, **🕊️ Peaceful flights**, with three regions — **Riviera → Tulip Country → Aegean Islands** — of four missions each. No enemy appears (only birds, balloons, wind, fog and the odd storm); mission cards carry a dove. Mission types: **sightseeing** (hover over vistas, fly through rings, fireworks finale at night), **passenger transport** (board people on beaches/quays, shuttle them to a welcome pad; two seats), **cargo delivery** (crate drops on villages with crosswinds). The Riviera is open from the start; each region's finale unlocks the next. Medals reward a clean hull, speed and not harming rare birds. Data: `src/data/missions_peace.ts`; tests: `peace.mjs` and the *peaceful regions* unit test (no foe kinds in any script or free-flight table).
 
+### Weather & terrain pack (implemented)
+
+`src/data/weatherpack.ts` layers extra events onto existing missions: **rain** and **snow** weather (precipitation, tint), **gust zones** (`gust`, `opts.dir` ±1 pushes the airship sideways), **drifting storm cells** (`stormcell`, lightning at the high layer, moves laterally), and **mountain-pass corridors** (Alps recon, Andes vaccine run) using the canyon wall system. Tests: `weather.mjs`.
+
 ## 18. Test strategy and regression catalogue
 
 **Layers.**
@@ -536,6 +540,7 @@ CI (`.github/workflows/deploy.yml`) runs unit + build + all e2e before deploying
 | R3 | Defeat screen gave no reason | Cause of death was not tracked | `gameplay.mjs`: *defeat screen names the cause of the burst* |
 | R4 | Burst within seconds of starting a mission | No safe start window | 3 s grace (no enemy fire, invulnerability); covered by the second-mission test |
 | R5 | Boss/boarding e2e timing flakes on slow CI runners | Fixed short waits | Tests poll with `waitForFunction` and 30 s timeouts |
+| R7 | Scripted single spawns ignored their `x` (villages, safe zones, rings landed at random positions) | `form` defaulted to `rand` when `n = 1` | `weather.mjs`: storm cell/gust placement; `runner.ts` honours numeric `x` |
 | R6 | Stale build served from cache | Static hosting cache | Build id shown on the Home screen |
 
 **Rule.** Every bug fixed from now on gets a regression test and a row in this table before it is merged.

@@ -116,7 +116,7 @@ export class Lighting {
       } else if (z === 'safe') { for (const [ox, oy] of [[-40, -40], [40, -40], [-40, 40], [40, 40]]) this.lamp(e.x + ox, e.y + oy, 22, 0x7dffb0, (Math.sin(t * 5 + ox) > 0 ? 0.9 : 0.35) * n); }
       else if (z === 'poi' || z === 'ring') this.lamp(e.x, e.y, d.r * 1.2, 0x7fe8ff, 0.5 * n);
       else if (z === 'fire') this.lamp(e.x, e.y, 95 + Math.sin(t * 9 + e.id) * 10, 0xff7a2a, 0.95 * n, 1.2);
-      else if (z === 'lake' || z === 'thermal' || z === 'fog' || z === 'dust' || z === 'storm') continue;
+      else if (z === 'lake' || z === 'thermal' || z === 'gust' || z === 'fog' || z === 'dust' || z === 'storm') continue;
       else if (e.kind === 'bridge') { for (let k = -4; k <= 4; k++) { this.lamp(e.x + k * (d.r * 0.22), e.y - 18, 20, 0xfff0b0, 0.8 * n); this.lamp(e.x + k * (d.r * 0.22), e.y + 18, 20, 0xfff0b0, 0.8 * n); } this.lamp(e.x, e.y, d.r * 1.1, 0xffe9a0, 0.25 * n); }
       else if (e.kind === 'aa' || e.kind === 'battery' || e.kind === 'radar') { this.lamp(e.x, e.y, 26, 0xff5a4a, (0.5 + 0.5 * Math.sin(t * 6 + e.id)) * n); if (hi) this.cone(e.x, e.y, Math.sin(t * 0.8 + e.id) * 0.75, 110, 430, 0xdfeaff, 0.8 * n); }
       else if (e.kind === 'camp') this.lamp(e.x, e.y, 70, 0xff9a3a, 0.8 * n * (0.85 + 0.15 * Math.sin(t * 8 + e.id)));
